@@ -1,0 +1,52 @@
+MURDOKU NL·ID ALS ECHTE APP OP JE TELEFOON
+====================================
+
+In deze map staat Murdoku als installeerbare app: met een eigen
+icoontje op je startscherm, zonder adresbalk, en na de eerste keer
+openen werkt hij helemaal zonder internet (ook de filmpjes).
+
+Dit is de tweetalige versie (Nederlands en Bahasa Indonesia).
+
+Zo'n app moet één keer op internet staan, zodat je telefoon hem kan
+installeren. Dat kan gratis met GitHub Pages. Je doet dit maar één keer.
+
+STAP 1 – Account maken
+  Ga naar https://github.com en maak een gratis account aan.
+
+STAP 2 – Nieuwe opslagplaats
+  Klik rechtsboven op "+" en dan "New repository".
+  Naam: murdoku-nl-id
+  Kies "Public" en klik "Create repository".
+
+STAP 3 – Bestanden uploaden
+  Klik op de link "uploading an existing file".
+  Pak eerst de zip uit. Sleep daarna ALLE bestanden uit deze map
+  (index.html, sw.js, manifest.webmanifest, de drie icon-bestanden en
+  de twee filmpjes) naar het venster.
+  Klik onderaan op "Commit changes".
+
+STAP 4 – Website aanzetten
+  Ga naar "Settings" (tandwiel bovenaan) en kies links "Pages".
+  Bij "Branch" kies je "main" en "/ (root)" en klik je "Save".
+  Wacht een of twee minuten.
+
+STAP 5 – Installeren op je telefoon (Android)
+  Open in Chrome:  https://JOUW-NAAM.github.io/murdoku-nl-id/
+  (JOUW-NAAM = je GitHub-gebruikersnaam)
+  Tik op het menu (drie puntjes) en kies "App installeren"
+  of "Toevoegen aan startscherm".
+  Klaar: Murdoku staat nu tussen je apps.
+
+  Op een iPhone: open de link in Safari, tik op het deel-icoon
+  en kies "Zet op beginscherm".
+
+LATER BIJWERKEN
+  Krijg je een nieuwe versie? Upload de nieuwe bestanden op dezelfde
+  manier (bestaande bestanden worden overschreven). De app haalt de
+  nieuwe versie op zodra je hem met internet opent.
+
+GOED OM TE WETEN
+  - Je voortgang (opgeloste zaken, prestaties) blijft op je telefoon.
+  - De voorleesstem gebruikt de stemmen van je telefoon. Ontbreekt
+    Indonesisch, installeer dat dan via Instellingen > Systeem >
+    Talen > Tekst-naar-spraak.

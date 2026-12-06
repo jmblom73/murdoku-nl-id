@@ -30,6 +30,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 [hidden]{display:none!important}
 .wall{background-color:var(--wine);background-image:radial-gradient(circle at 25% 25%,rgba(255,255,255,.06) 0 2px,transparent 3px),radial-gradient(circle at 75% 75%,rgba(255,255,255,.05) 0 6px,transparent 7px),radial-gradient(ellipse at 50% 50%,rgba(201,151,63,.08) 0 30%,transparent 31%);background-size:28px 28px,28px 28px,56px 56px;color:#f6e9ef}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.daily .dBtns{display:grid;gap:8px}.daily .dBtns .btn{grid-column:auto!important}@media(max-width:600px){.daily .dBtns{grid-column:1/-1;grid-template-columns:1fr 1fr}}
+.plist{display:grid;gap:8px;margin:12px 0;width:100%}.plist button{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:inherit;font:inherit;text-align:left;cursor:pointer;width:100%}.plist button:hover,.plist button:focus-visible{border-color:var(--brass)}.plist small{display:block;color:var(--mut);font-size:14px;margin-top:2px}.plist .sec2{display:block}.saver{color:var(--mut);font-size:14px}
 </style>
 </head>
 <body>
@@ -111,7 +113,7 @@ footer{color:var(--mut);font-size:14px;text-align:center;padding:30px 16px 40px}
   <section class="daily" aria-label="Zaak van de dag">
    <div class="ic" id="dIc"></div>
    <div><h3 data-i="daily"></h3><p id="dTxt"></p></div>
-   <button class="btn pri" id="bDaily">Onderzoeken</button>
+   <div class="dBtns"><button class="btn pri" id="bDaily">Onderzoeken</button><button class="btn" id="bPast">Gemiste dagen</button></div>
   </section>
   <section class="daily week" aria-label="Zaak van de week">
    <div class="ic" id="wkIc"></div>
@@ -1381,13 +1383,65 @@ const bindClose=d=>d.querySelectorAll('[data-x]').forEach(b=>b.onclick=closeM);
 function levelDone(l){return Object.keys(S.done).filter(k=>k.startsWith((l+1)+'-')).length}
 function miniMap(l){const N=LEVELS[l].n;let room=null,i=0;while(!room&&i<50){room=makeLayout(rngOf(l*977+i*31+5),N,LEVELS[l].k[1]);i++}
  const fl=Object.keys(FLOORC);return `<div class="mini" style="grid-template-columns:repeat(${N},1fr)">${room.map((r,c)=>{const y=c/N|0,x=c%N;const b=(d,cond)=>cond?`border-${d}:2px solid #2a1a14;`:'';return `<i style="background:${FLOORC[fl[(r*5+l)%fl.length]]};${b('top',y&&room[c-N]!==r)}${b('left',x&&room[c-1]!==r)}"></i>`}).join('')}</div>`}
+/* ---------- zaak van de dag: zelf niveau kiezen, reeks-redder, delen, inhalen ---------- */
+Object.assign(TX.nl,{
+ dPick:'Zaak van vandaag: kies je niveau',dPickOld:d=>`Zaak van ${d}: kies je niveau`,
+ dPickP:'Iedereen die hetzelfde niveau kiest, krijgt dezelfde zaak.',
+ dSame2:'kies zelf je niveau',dSolvedL:'vandaag opgelost',
+ dPast:'Gemiste dagen',dPastP:'Speel de zaken van de afgelopen week. Ingehaalde zaken geven sterren, maar tellen niet mee voor je reeks.',
+ dToday:'vandaag',dNone:'nog niet gespeeld',
+ saverOk:'reeks-redder klaar',saverUsed:'reeks-redder deze week gebruikt',
+ saverInfo:'Reeks-redder: mis je één dag per week, dan blijft je reeks gewoon staan.',
+ dSaved:'Je reeks is gered! Je reeks-redder van deze week is nu gebruikt.',
+ share:'Delen',shared:'Gekopieerd! Plak het in WhatsApp of een ander bericht.',
+ shareTxt:(app,dt,lv,st,tm,sk)=>`${app} · Zaak van de dag ${dt}\n${lv} · ${st} · ${tm}${sk?`\n🔥 ${sk} ${sk===1?'dag':'dagen'} op rij`:''}`
+});
+Object.assign(TX.id,{
+ dPick:'Kasus hari ini: pilih tingkat Anda',dPickOld:d=>`Kasus ${d}: pilih tingkat Anda`,
+ dPickP:'Semua orang yang memilih tingkat yang sama mendapat kasus yang sama.',
+ dSame2:'pilih sendiri tingkat Anda',dSolvedL:'sudah terpecahkan hari ini',
+ dPast:'Hari yang terlewat',dPastP:'Mainkan kasus-kasus minggu lalu. Kasus susulan memberi bintang, tetapi tidak dihitung untuk rangkaian Anda.',
+ dToday:'hari ini',dNone:'belum dimainkan',
+ saverOk:'penyelamat rangkaian siap',saverUsed:'penyelamat rangkaian sudah dipakai minggu ini',
+ saverInfo:'Penyelamat rangkaian: jika Anda melewatkan satu hari dalam seminggu, rangkaian Anda tetap utuh.',
+ dSaved:'Rangkaian Anda terselamatkan! Penyelamat rangkaian minggu ini sudah dipakai.',
+ share:'Bagikan',shared:'Tersalin! Tempelkan di WhatsApp atau pesan lain.',
+ shareTxt:(app,dt,lv,st,tm,sk)=>`${app} · Kasus hari ini ${dt}\n${lv} · ${st} · ${tm}${sk?`\n🔥 ${sk} hari berturut-turut`:''}`
+});
+const DLV=[0,1,2,3];
+const ddate=n=>new Date(Math.floor(n/10000),Math.floor(n/100)%100-1,n%100);
+const dadd=(n,k)=>{const d=ddate(n);d.setDate(d.getDate()+k);return dnum(d)};
+const dgap=(a,b)=>Math.round((ddate(b)-ddate(a))/864e5);
+const dlabel=(n,lg)=>{const d=ddate(n);return d.getDate()+' '+TX[lg||LG()].months[d.getMonth()]};
+const wkOf=n=>{const d=ddate(n),u=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const day=u.getUTCDay()||7;u.setUTCDate(u.getUTCDate()+4-day);const y0=new Date(Date.UTC(u.getUTCFullYear(),0,1));return u.getUTCFullYear()*100+Math.ceil(((u-y0)/864e5+1)/7)};
+const saverFree=missed=>S.daily.frz!==wkOf(missed);
+function streakNow(){const L=S.daily.last;if(!L)return 0;const g=dgap(L,today());if(g<=1)return S.daily.streak;if(g===2&&saverFree(yesterday()))return S.daily.streak;return 0}
+function dailySolved(){const m=G.meta,T=today();if((m.date||T)!==T)return;const L=S.daily.last;if(L===T)return;
+ const g=L?dgap(L,T):99;let saved=false;
+ if(g===1)S.daily.streak++;
+ else if(g===2&&S.daily.streak>0&&saverFree(yesterday())){S.daily.streak++;S.daily.frz=wkOf(yesterday());saved=true}
+ else S.daily.streak=1;
+ S.daily.last=T;if(saved)setTimeout(()=>toast(esc(t('dSaved'))),900)}
+function dayStars(D){return DLV.map(l=>S.done[(l+1)+'-'+D]?[l,S.done[(l+1)+'-'+D].st]:null).filter(Boolean)}
+function pickDay(D){const isT=D===today();
+ modal(`<h2>${isT?t('dPick'):t('dPickOld',dlabel(D))}</h2><p>${t('dPickP')}${sec(TX.id.dPickP)}</p><div class="plist">${DLV.map(l=>{const dn=S.done[(l+1)+'-'+D],N=LEVELS[l].n;return `<button data-pl="${l}"><span><b>${t('levels')[l]}</b>${sec(TX.id.levels[l])}<small>${N}×${N} · ${t('suspectsN',N-1)}</small></span>${dn?`<span class="stars">${starStr(dn.st)}</span>`:''}</button>`}).join('')}</div><div class="acts">${isT?`<button class="btn" id="pPast">${t('dPast')}</button>`:''}<button class="btn" data-x>${t('cancel')}</button></div>`,d=>{bindClose(d);
+  d.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{closeM();startCase(+b.dataset.pl,D,{daily:1,date:D})});
+  const pp=d.querySelector('#pPast');if(pp)pp.onclick=openPast})}
+function openPast(){const rows=[];for(let k=1;k<=7;k++){const D=dadd(today(),-k),ds=dayStars(D),wd=ddate(D);
+  rows.push(`<button data-pd="${D}"><span><b>${dlabel(D)}</b>${BOTH()?`<span class="sec2">${dlabel(D,'id')}</span>`:''}<small>${ds.length?ds.map(([l,s])=>`${t('levels')[l]} <span class="stars">${starStr(s)}</span>`).join(' · '):t('dNone')}</small></span><span aria-hidden="true">›</span></button>`)}
+ modal(`<h2>${t('dPast')}</h2><p>${t('dPastP')}${sec(TX.id.dPastP)}</p><div class="plist">${rows.join('')}</div><div class="acts"><button class="btn" data-x>${t('cancel')}</button></div>`,d=>{bindClose(d);d.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>pickDay(+b.dataset.pd))})}
+async function shareDaily(btn){const D=G.meta.date||today(),lg=LG(),T=TX[lg];
+ const txt=T.shareTxt(document.title,dlabel(D,lg),T.levels[G.l],starStr(starsOf(G.hints+G.wrong)),fmt(G.time),D===today()?streakNow():0);
+ try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(txt)}catch(e){const a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove()}
+ btn.textContent='✓ '+t('share');toast(esc(t('shared')))}
 function renderHome(){
  const d=new Date();
  $('#dIc').innerHTML=`<span><b>${d.getDate()}</b><small>${t('months')[d.getMonth()]}</small></span>`;
- const dl=dailyLevel(),done=S.daily.last===today();
- const st=(S.daily.last===today()||S.daily.last===yesterday())?S.daily.streak:0;
- $('#dTxt').innerHTML=`${t('levels')[dl]} · ${LEVELS[dl].n}×${LEVELS[dl].n} · ${done?t('dSolved'):t('dSame')}${st?` · <span class="streak"><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 4 6 6 6 12a6 6 0 01-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z"/></svg>${t('streak',st)}</span>`:''}`;
- $('#bDaily').textContent=done?t('dAgain'):t('dGo');
+ const ds=dayStars(today()),done=ds.length>0;
+ const st=streakNow(),svT=saverFree(yesterday())?t('saverOk'):t('saverUsed');
+ $('#dTxt').innerHTML=`${done?ds.map(([l,s])=>`${t('levels')[l]} <span class="stars">${starStr(s)}</span>`).join(' · ')+' · '+t('dSolvedL'):t('dSame')+' · '+t('dSame2')}${st?` · <span class="streak"><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 4 6 6 6 12a6 6 0 01-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z"/></svg>${t('streak',st)}</span>`:''}<br><span class="saver" title="${esc(t('saverInfo'))}">🛟 ${svT}</span>`;
+ $('#bDaily').textContent=done?t('dAgain'):t('dGo');$('#bPast').textContent=t('dPast');
  $('#levels').innerHTML=LEVELS.slice(0,5).map((L,l)=>{const n=levelDone(l);return `<button class="lvl" data-l="${l}"><div class="top">${miniMap(l)}<div><h3>${t('levels')[l]}</h3>${sec(TX.id.levels[l])}<div class="meta">${L.n}×${L.n} · ${t('suspectsN',L.n-1)}</div><div class="meta">${t('solvedN',n)}</div>${L.liar?`<div class="meta" style="color:var(--bad);font-weight:700">${t('liarCard')}</div>`:''}</div></div><div class="bar"><i style="width:${Math.min(100,n*10)}%"></i></div><span class="meta">${t('tapNew')}</span></button>`}).join('');
  $('#cases').innerHTML=STORIES.map((c,i)=>{const dn=S.done[(c.l+1)+'-'+c.s];return `<button class="case ${dn?'done':''}" data-i="${i}"><span class="no">${i+1}</span><span><b>${esc(stT(i))}</b>${sec(esc(STX.id[i][0]))}<span>${t('levels')[c.l]}${dn?` · <span class="stars">${starStr(dn.st)}</span> · ${fmt(dn.t)}`:''}</span></span></button>`}).join('');
  {const[y,w]=isoWeek(),ws=weekSeed(),dn=S.done['6-'+ws],arc=w%4;$('#wkT').textContent=t('weekly')+': '+t('arcs')[arc][0];$('#wkP').innerHTML=esc(t('weekSub',w))+(dn?` · <span class="stars">${starStr(dn.st)}</span>`:'');$('#wkIc').innerHTML=`<span><b>${w}</b><small>${LG()==='id'?'minggu':'week'}</small></span>`;$('#bWeek').textContent=t('weekGo')}
@@ -1396,7 +1450,7 @@ function renderHome(){
 }
 $('#levels').addEventListener('click',e=>{const b=e.target.closest('.lvl');if(b)startCase(+b.dataset.l,10000+Math.floor(Math.random()*89999))});
 $('#cases').addEventListener('click',e=>{const b=e.target.closest('.case');if(!b)return;const c=STORIES[+b.dataset.i];startCase(c.l,c.s,{story:+b.dataset.i})});
-$('#bDaily').onclick=()=>startCase(dailyLevel(),today(),{daily:1});
+$('#bDaily').onclick=()=>pickDay(today());$('#bPast').onclick=openPast;
 $('#bWeek').onclick=()=>startCase(5,weekSeed(),{weekly:isoWeek()[1]%4});
 $('#bResume').onclick=()=>{const L=S.last;startCase(L.l,L.s,L.meta)};
 $('#bCode').onclick=()=>modal(`<h2>${t('codeIn')}</h2><p>${t('codeInP')}</p>${sec(TX.id.codeInP)}<input class="inp" id="cIn" placeholder="${t('codePh')}" inputmode="numeric" autocomplete="off" data-f><p id="cErr" style="color:var(--bad)" hidden>${t('codeErr')}</p><div class="acts"><button class="btn" data-x>${t('cancel')}</button><button class="btn pri" id="cGo">${t('open')}</button></div>`,d=>{bindClose(d);const go=()=>{const m=/^\s*([1-6])\s*-\s*(\d{1,9})\s*$/.exec(d.querySelector('#cIn').value);if(!m){d.querySelector('#cErr').hidden=false;return}closeM();startCase(+m[1]-1,+m[2])};d.querySelector('#cGo').onclick=go;d.querySelector('#cIn').onkeydown=e=>{if(e.key==='Enter')go()}});
@@ -1435,7 +1489,7 @@ async function startCase(l,s,meta){
  clearInterval(timerId);timerId=setInterval(()=>{if(!G||G.solved||$('#game').hidden||!$('#ov').hidden||document.hidden)return;G.time++;$('#gTime').textContent=fmt(G.time);if(G.time%5===0)persist()},1000);
  $('#gTime').textContent=fmt(G.time);
 }
-function setTitles(){if(!G)return;const m=G.meta;$('#gT').textContent=m.tut?t('tutT'):m.weekly!=null?t('weekly')+': '+t('arcs')[m.weekly][0]:m.story!=null?stT(m.story):m.daily?t('tDaily'):t('tCase',code());$('#gS').textContent=m.tut?'4×4':t('sub',t('levels')[G.l],G.P.N,code())}
+function setTitles(){if(!G)return;const m=G.meta;$('#gT').textContent=m.tut?t('tutT'):m.weekly!=null?t('weekly')+': '+t('arcs')[m.weekly][0]:m.story!=null?stT(m.story):m.daily?t('tDaily')+(m.date&&m.date!==today()?' · '+dlabel(m.date):''):t('tCase',code());$('#gS').textContent=m.tut?'4×4':t('sub',t('levels')[G.l],G.P.N,code())}
 function persist(){if(!G||G.solved||G.meta.tut)return;S.prog[G.id]={place:G.place,marks:G.marks,notes:G.notes,used:G.used,time:G.time,hints:G.hints};save()}
 function buildBoard(){
  const P=G.P,N=P.N,b=$('#board');
@@ -1584,7 +1638,7 @@ function accuseWeapon(){const P=G.P;if(!P.weapons){solvedNews();return}
 function solvedNews(){
  const P=G.P,st=starsOf(G.hints+G.wrong),id=G.id,prev=S.done[id];
  S.done[id]={st:Math.max(st,prev?prev.st:0),t:Math.min(G.time,prev?prev.t:1e9)};
- if(G.meta.daily){const t=today();if(S.daily.last!==t){S.daily.streak=S.daily.last===yesterday()?S.daily.streak+1:1;S.daily.last=t}}
+ if(G.meta.daily)dailySolved();
  save();recordSolve();
  const d=new Date(),R=roomName(P,P.room[P.sol[0]],LG()),M=nm(P.murderer),hi=Math.floor(Math.random()*3);
  const head=t('heads',M,nm(0),R)[hi],headI=ti('heads',personName(P,P.murderer,'id'),personName(P,0,'id'),roomName(P,P.room[P.sol[0]],'id'))[hi];
@@ -1592,8 +1646,8 @@ function solvedNews(){
  let body=t('story',nm(0),R,M,fmt(G.time),G.hints)+(Wn?t('weaponLine',LG()==='id'?Wn.id:Wn.n):''),bodyI=ti('story',personName(P,0,'id'),roomName(P,P.room[P.sol[0]],'id'),personName(P,P.murderer,'id'),fmt(G.time),G.hints)+(Wn?ti('weaponLine',Wn.id):'');
  if(G.meta.weekly!=null){const ch=lg=>TX[lg].arcs[G.meta.weekly][3].replace('{V}',personName(P,0,lg)).replace('{M}',personName(P,P.murderer,lg)).replace('{R}',roomName(P,P.room[P.sol[0]],lg)).replace('{W}',lg==='id'?Wn.id:Wn.n);body=ch(LG())+' '+body;bodyI=ch('id')+' '+bodyI}
  const st0=G.meta.story;const nxt=st0!=null&&st0<STORIES.length-1?st0+1:null;
- modal(`<div class="paper"><div class="mast">${t('paper')}</div><div class="dt"><span>${d.getDate()} ${t('months')[d.getMonth()]} ${d.getFullYear()}</span><span>${t('extra')}</span></div><span class="stamp">${t('stamp')}</span><h3>${esc(head)}</h3>${BOTH()?`<p style="font-style:italic;margin:-4px 0 10px">${esc(headI)}</p>`:''}<div class="pics"><span class="pt">${ptr(P.murderer,'scared')}</span><p>${esc(body)}${BOTH()?`<span style="display:block;font-style:italic;margin-top:6px">${esc(bodyI)}</span>`:''}</p></div></div>${G.meta.story!=null?diaryCard(G.meta.story):''}<div class="bigstars" aria-label="${t('starsA',st)}">${starStr(st)}</div><div class="acts"><button class="btn" id="nHome">${t('toHome')}</button>${nxt!=null?`<button class="btn pri" id="nNext" data-f>${t('nextStory')}</button>`:`<button class="btn pri" id="nNew" data-f>${t('newOf',t('levels')[G.l])}</button>`}</div>`,dd=>{
-  dd.querySelector('#nHome').onclick=()=>{closeM();goHome()};
+ modal(`<div class="paper"><div class="mast">${t('paper')}</div><div class="dt"><span>${d.getDate()} ${t('months')[d.getMonth()]} ${d.getFullYear()}</span><span>${t('extra')}</span></div><span class="stamp">${t('stamp')}</span><h3>${esc(head)}</h3>${BOTH()?`<p style="font-style:italic;margin:-4px 0 10px">${esc(headI)}</p>`:''}<div class="pics"><span class="pt">${ptr(P.murderer,'scared')}</span><p>${esc(body)}${BOTH()?`<span style="display:block;font-style:italic;margin-top:6px">${esc(bodyI)}</span>`:''}</p></div></div>${G.meta.story!=null?diaryCard(G.meta.story):''}<div class="bigstars" aria-label="${t('starsA',st)}">${starStr(st)}</div><div class="acts"><button class="btn" id="nHome">${t('toHome')}</button>${G.meta.daily?`<button class="btn" id="nShare">${t('share')}</button>`:''}${nxt!=null?`<button class="btn pri" id="nNext" data-f>${t('nextStory')}</button>`:`<button class="btn pri" id="nNew" data-f>${t('newOf',t('levels')[G.l])}</button>`}</div>`,dd=>{
+  dd.querySelector('#nHome').onclick=()=>{closeM();goHome()};const sh=dd.querySelector('#nShare');if(sh)sh.onclick=()=>shareDaily(sh);
   const n1=dd.querySelector('#nNext');if(n1)n1.onclick=()=>{closeM();const c=STORIES[nxt];startCase(c.l,c.s,{story:nxt})};
   const n2=dd.querySelector('#nNew');if(n2)n2.onclick=()=>{closeM();startCase(G.l,10000+Math.floor(Math.random()*89999))};
  },true);
@@ -1798,7 +1852,7 @@ function openDossier(){$('#home').hidden=true;$('#game').hidden=true;$('#guideV'
 function renderDossier(){
  const all=Object.values(S.done),n=all.length;let ri=0;for(let i=0;i<RANKS.length;i++)if(n>=RANKS[i])ri=i;const nx=ri<RANKS.length-1?[RANKS[ri+1],t('ranks')[ri+1]]:null;
  const stars=all.reduce((a,b)=>a+b.st,0),tot=S.hist.reduce((a,b)=>a+b.t,0),hAvg=S.hist.length?(S.hist.reduce((a,b)=>a+b.h,0)/S.hist.length).toFixed(1):0;
- const st=(S.daily.last===today()||S.daily.last===yesterday())?S.daily.streak:0;const got=ACH.filter(a=>S.ach[a.k]).length;
+ const st=streakNow();const got=ACH.filter(a=>S.ach[a.k]).length;
  $('#dTitle').textContent=t('dosT');
  const rows=LEVELS.map((L,l)=>{const H=S.hist.filter(x=>x.l===l);const avg=H.length?H.reduce((a,b)=>a+b.t,0)/H.length:0;const best=H.length?Math.min(...H.map(x=>x.t)):0;
   return `<tr><td>${t('levels')[l]}</td><td class="num">${H.length}</td><td class="num">${H.length?fmt(avg):'–'}</td><td class="num">${H.length?fmt(best):'–'}</td></tr>`}).join('');

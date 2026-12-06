@@ -1,8 +1,9 @@
 // offline: alles wordt na het eerste bezoek bewaard
-const P='murdoku-nlid-',V=P+'v2';
+const P='murdoku-nlid-',V=P+'v3';
 const CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png'];
 const LATER=["tutorial-nl.mp4", "tutorial-id.mp4"];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE).then(()=>c.addAll(LATER).catch(()=>{}))));self.skipWaiting()});
+const fresh=l=>l.map(u=>new Request(u,{cache:'reload'}));
+self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(fresh(CORE)).then(()=>c.addAll(fresh(LATER)).catch(()=>{}))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&(k.startsWith(P)||/^murdoku-v\d/.test(k))).map(k=>caches.delete(k)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);if(u.origin===location.origin&&!u.pathname.startsWith(new URL(self.registration.scope).pathname))return;
  if(r.headers.get('range')){e.respondWith(caches.match(r.url,{cacheName:V}).then(m=>m||fetch(r)));return}

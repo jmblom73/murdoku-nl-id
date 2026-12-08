@@ -33,6 +33,30 @@ button{font:inherit;color:inherit;cursor:pointer}
 .daily .dBtns{display:grid;gap:8px}.daily .dBtns .btn{grid-column:auto!important}@media(max-width:600px){.daily .dBtns{grid-column:1/-1;grid-template-columns:1fr 1fr}}
 .plist{display:grid;gap:8px;margin:12px 0;width:100%}.plist button{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:inherit;font:inherit;text-align:left;cursor:pointer;width:100%}.plist button:hover,.plist button:focus-visible{border-color:var(--brass)}.plist small{display:block;color:var(--mut);font-size:14px;margin-top:2px}.plist .sec2{display:block}.saver{color:var(--mut);font-size:14px}
 </style>
+<style id="tvcss">
+/* TV-STAND: grote knoppen en duidelijke focus voor bediening met de afstandsbediening */
+html.tv body{cursor:default}
+html.tv .btn,html.tv .seg button,html.tv .langseg button,html.tv .mrow button,html.tv .chip,html.tv .vsel .btn{min-height:64px;padding:12px 22px;font-size:calc(18px*var(--fs,1));border-radius:14px}
+html.tv .gbar{padding:12px 2.5vw;gap:14px}html.tv .gbar .btn{min-width:64px;padding:12px 18px}html.tv .gbar .ttl b{font-size:28px}html.tv .gbar .ttl span{font-size:17px}html.tv .timer{font-size:24px}
+html.tv .ico{width:26px;height:26px}
+html.tv .chk{width:60px;height:60px}
+html.tv .hero h1{font-size:96px}html.tv .hero p{font-size:22px}
+html.tv .gmain{max-width:1800px;padding:18px 2.5vw 60px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+html.tv .frame{width:min(100%,900px,calc(100svh - 420px));min-width:min(100%,320px);grid-template-columns:28px minmax(0,1fr);grid-template-rows:28px auto}html.tv .clab{font-size:18px}
+html.tv .status,html.tv .tools,html.tv .tray,html.tv .coach{width:min(100%,900px)}html.tv .status{font-size:calc(17px*var(--fs,1))}
+html.tv .pc{grid-template-columns:72px minmax(0,1fr) auto;padding:14px}html.tv .pc .pt{width:72px;height:72px}
+html.tv .dlg{max-width:min(94vw,900px)}html.tv .dlg .mut,html.tv .dlg small,html.tv .toggle span[style]{font-size:calc(15px*var(--fs,1))!important}html.tv .tvrow{flex:none}
+html.tv :focus,html.tv :focus-visible{outline:5px solid #ffd25a!important;outline-offset:3px;box-shadow:0 0 0 11px rgba(255,210,90,.38)!important}
+html.tv .btn:focus,html.tv .lvl:focus,html.tv .case:focus,html.tv .plist button:focus,html.tv .chip:focus{transform:scale(1.05);transition:transform .12s}
+html.tv .cell:focus,html.tv .cell:focus-visible{outline:7px solid #ffd25a!important;outline-offset:-7px;box-shadow:inset 0 0 0 11px rgba(20,6,15,.55),0 0 22px 6px rgba(255,210,90,.8)!important;z-index:9}
+html.tv .pc:focus{border-color:#ffd25a}
+html.tv .lk:focus{background:rgba(255,210,90,.3);border-radius:4px;box-shadow:none!important;outline-offset:2px}
+html.tv .langseg button:focus,html.tv .mrow button:focus,html.tv .seg button:focus{outline-offset:-5px;box-shadow:inset 0 0 0 9px rgba(255,210,90,.45)!important}
+.tvhelp{display:none}
+html.tv .tvhelp{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;width:min(100%,900px);font-size:16px;color:var(--mut);padding:4px 8px}
+.tvhelp kbd{display:inline-block;min-width:30px;padding:2px 8px;margin-right:6px;border-radius:8px;border:2px solid currentColor;font:800 14px/1.3 Figtree,sans-serif;text-align:center}
+.tvhelp .sec2{display:inline;margin:0 0 0 6px}
+</style>
 </head>
 <body>
 
@@ -2017,6 +2041,98 @@ function applyLang(){
 function setLang(l){if(window.NLONLY)l='nl';S.lang=l;save();applyLang()}
 document.querySelector('.langseg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setLang(b.dataset.lang)});
 $('#bLang').onclick=()=>{setLang(S.lang==='nl'?'id':S.lang==='id'?'both':'nl');msg(S.lang==='id'?'Bahasa: Indonesia':S.lang==='both'?'Taal: Nederlands + Bahasa Indonesia':'Taal: Nederlands')};
+/* ---------- tv-stand: bediening met de afstandsbediening ---------- */
+(function(){
+const R=document.documentElement;
+const TVT={nl:{tvT:'Tv-stand',tvP:'Grote knoppen en bediening met de pijltjes en OK van de afstandsbediening. Automatisch: aan op een smart-tv.',auto:'Automatisch',on:'Aan',off:'Uit',
+  help:['<kbd>▲▼◀▶</kbd>bewegen','<kbd>OK</kbd>kiezen','<kbd>0–9</kbd>persoon','<kbd>↩</kbd>terug'],keys:' · Tv: pijltjes over alle knoppen, OK = kiezen, Terug-knop = vorig scherm, rood/groen/geel/blauw = terug/hint/controleer/menu'},
+ id:{tvT:'Mode TV',tvP:'Tombol besar dan kendali dengan tombol panah dan OK pada remote. Otomatis: aktif di smart TV.',auto:'Otomatis',on:'Nyala',off:'Mati',
+  help:['<kbd>▲▼◀▶</kbd>bergerak','<kbd>OK</kbd>pilih','<kbd>0–9</kbd>orang','<kbd>↩</kbd>kembali'],keys:' · TV: panah ke semua tombol, OK = pilih, tombol Kembali = layar sebelumnya, merah/hijau/kuning/biru = urungkan/petunjuk/periksa/menu'}};
+const tt=k=>TVT[LG()][k],oth=()=>LG()==='nl'?'id':'nl';
+const isTVua=/SMART-TV|SmartTV|Tizen|Web0S|WebOS|NetCast|HbbTV|BRAVIA|GoogleTV|Android TV|AFT[A-Z]|CrKey|VIDAA|Roku/i.test(navigator.userAgent||'');
+try{const q=new URLSearchParams(location.search).get('tv');if(q!==null){S.tv=q==='0'?'off':'on';save()}}catch(e){}
+S.tv=S.tv||'auto';
+const tvOn=()=>S.tv==='on'||(S.tv==='auto'&&isTVua);
+/* tekstgrootte: in tv-stand minstens A++ */
+const _ap=applyA11y;applyA11y=function(){_ap();if(tvOn()&&S.fs<1.3){R.style.setProperty('--fs',1.3);R.dataset.fs='big';if(G&&!$('#game').hidden)sizeBoard()}};
+function help(){const h=$('#tvhelp');if(!h)return;h.innerHTML=tt('help').map((x,i)=>`<span>${x}${BOTH()&&!window.NLONLY?`<span class="sec2">${TVT[oth()].help[i].replace(/<kbd>.*?<\/kbd>/,'')}</span>`:''}</span>`).join('')}
+function applyTV(){R.classList.toggle('tv',tvOn());applyA11y();help()}
+const hb=document.createElement('div');hb.className='tvhelp';hb.id='tvhelp';$('#status').after(hb);
+/* instellingen: rij voor de tv-stand */
+const tvBtns=()=>['auto','on','off'].map(m=>`<button data-tvm="${m}" aria-pressed="${S.tv===m}">${tt(m)}</button>`).join('');
+const _ar=a11yRows;a11yRows=function(){return _ar().replace(`${t('keys')}</p>`,`${t('keys')}${tt('keys')}</p>`)+`<div class="toggle" style="flex-wrap:wrap"><span style="flex:1 1 320px"><b>${tt('tvT')}</b>${BOTH()&&!window.NLONLY?`<span class="sec2">${TVT[oth()].tvT}</span>`:''}<span style="display:block;color:var(--mut);font-size:14px">${tt('tvP')}</span></span><div class="mrow tvrow" role="group" aria-label="${tt('tvT')}">${tvBtns()}</div></div>`};
+document.addEventListener('click',e=>{const b=e.target.closest('.tvrow [data-tvm]');if(!b)return;S.tv=b.dataset.tvm;save();applyTV();const row=b.parentNode;row.innerHTML=tvBtns();const nb=row.querySelector(`[data-tvm="${S.tv}"]`);nb&&nb.focus()});
+/* focus en ruimtelijke navigatie */
+const FOC='button:not([disabled]),[tabindex]:not([tabindex="-1"]),a[href],input:not([type=hidden]):not([disabled]),select:not([disabled]),summary,video[controls]';
+const scope=()=>!$('#ov').hidden?$('#dlg'):document;
+const vis=el=>{if(!el.getClientRects().length)return false;const cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.pointerEvents==='none'&&!el.matches('.cell'))return false;const d=el.closest('details');if(d&&!d.open&&el.tagName!=='SUMMARY'&&!el.closest('summary'))return false;return true};
+const items=()=>[...scope().querySelectorAll(FOC)].filter(el=>vis(el)&&!el.closest('[inert],.tvhelp'));
+let lastCell=-1;
+document.addEventListener('focusin',e=>{const c=e.target.closest&&e.target.closest('.cell');if(c)lastCell=+c.dataset.c});
+function focusEl(el){if(!el)return;el.focus({preventScroll:true});const r=el.getBoundingClientRect(),vh=innerHeight;
+ if(r.top<60||r.bottom>vh-40){const big=r.height>vh*.7;el.scrollIntoView({block:big?'start':'center',inline:'nearest'})}}
+function focusCell(){if(!G||$('#game').hidden||typeof cells==='undefined'||!cells.length)return false;const N=G.P.N;let c=lastCell>=0&&lastCell<cells.length?lastCell:(N>>1)*N+(N>>1);focusEl(cells[c]);return true}
+function defFocus(){const sc=scope();if(sc!==document){const f=sc.querySelector('[data-f]')||items()[0];focusEl(f);return}
+ if(!$('#game').hidden&&focusCell())return;
+ const L=items(),vh=innerHeight,inV=L.filter(el=>{const r=el.getBoundingClientRect();return r.bottom>0&&r.top<vh});
+ focusEl(inV.find(el=>el.matches('.btn.pri'))||inV[0]||L[0])}
+const rc=r=>({x:(r.left+r.right)/2,y:(r.top+r.bottom)/2});
+function pick(cur,dir){const r=cur.getBoundingClientRect(),a=rc(r),C2=[];let C=[];
+ for(const el of items()){if(el===cur||el.contains(cur))continue;const d=cur.contains(el),c=el.getBoundingClientRect(),b=rc(c);let p,o,og;
+  if(dir==='down'){const hm=.5*Math.min(r.height,c.height);if(b.y<=a.y+2||!d&&c.top<r.bottom-hm)continue;p=Math.max(0,c.top-r.bottom);og=Math.max(0,c.left-r.right,r.left-c.right);o=og+Math.abs(b.x-a.x)*.05}
+  else if(dir==='up'){const hm=.5*Math.min(r.height,c.height);if(b.y>=a.y-2||!d&&c.bottom>r.top+hm)continue;p=Math.max(0,r.top-c.bottom);og=Math.max(0,c.left-r.right,r.left-c.right);o=og+Math.abs(b.x-a.x)*.05}
+  else{const wm=.5*Math.min(r.width,c.width);if(dir==='right'?(b.x<=a.x+2||!d&&c.left<r.right-wm):(b.x>=a.x-2||!d&&c.right>r.left+wm))continue;p=dir==='right'?Math.max(0,c.left-r.right):Math.max(0,r.left-c.right);og=Math.max(0,c.top-r.bottom,r.top-c.bottom);
+   const ov=Math.min(r.bottom,c.bottom)-Math.max(r.top,c.top);o=og+Math.abs(b.y-a.y)*.05;if(ov<8&&!cur.matches('.cell')){if(og<2*Math.max(r.height,c.height)+80)C2.push([el,p,o]);continue}}
+  C.push([el,p,o])}
+ if(!C.length)C=C2;if(!C.length)return null;
+ /* eerst de dichtstbijzijnde rij of kolom, daarin het best uitgelijnde element */
+ const m=Math.min(...C.map(x=>x[1])),band=C.filter(x=>x[1]<=m+40);band.sort((x,y)=>x[2]-y[2]||x[1]-y[1]);return band[0][0]}
+function scrollPage(dy){const sc=scope();if(sc!==document&&sc.scrollHeight>sc.clientHeight+2){sc.scrollBy({top:dy,behavior:'smooth'});return true}
+ const se=document.scrollingElement;const before=se.scrollTop;se.scrollBy({top:dy,behavior:'smooth'});return se.scrollHeight>se.clientHeight+before||before>0}
+function nav(dir){const cur=document.activeElement;
+ if(!cur||cur===document.body||!vis(cur)||(scope()!==document&&!scope().contains(cur))){defFocus();return}
+ const n=pick(cur,dir),vh=innerHeight;
+ if((dir==='down'||dir==='up')){const scr=scope()!==document?scope():null;
+  /* lange tekst: eerst een stukje scrollen zodat je alles kunt lezen */
+  const lim=scr?scr.getBoundingClientRect():{top:0,bottom:vh};
+  if(!n||(dir==='down'&&n.getBoundingClientRect().top>lim.bottom+20)||(dir==='up'&&n.getBoundingClientRect().bottom<lim.top-20)){
+   const can=scr?(dir==='down'?scr.scrollTop+scr.clientHeight<scr.scrollHeight-2:scr.scrollTop>0):(dir==='down'?scrollY+vh<document.documentElement.scrollHeight-2:scrollY>0);
+   if(can){scrollPage((dir==='down'?1:-1)*Math.round((scr?scr.clientHeight:vh)*.55));return}}}
+ if(n)focusEl(n)}
+/* terug-knop: venster sluiten of naar het vorige scherm */
+const views=[['#game','#bBack'],['#guideV','#gBack'],['#dosV','#dBack'],['#vocV','#vBack']];
+function deep(){return !$('#ov').hidden||$('#home').hidden}
+function tvBack(){if(!$('#ov').hidden){if(!$('#dlg').dataset.lock)closeM();return true}
+ for(const[v,b]of views)if(!$(v).hidden){$(b).click();setTimeout(defFocus,60);return true}return false}
+let pushed=false;
+function ensureHist(){if(!tvOn()||pushed||!deep())return;try{history.pushState({tv:1},'');pushed=true}catch(e){}}
+addEventListener('popstate',()=>{if(!pushed||!tvOn())return;pushed=false;tvBack();setTimeout(ensureHist,80)});
+let mt=0;const lostF=()=>{const a=document.activeElement;return !a||a===document.body||!vis(a)||(scope()!==document&&!scope().contains(a))};
+new MutationObserver(()=>{setTimeout(ensureHist,0);if(tvOn()){clearTimeout(mt);mt=setTimeout(()=>{if(lostF())defFocus()},120)}}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden']});
+const _cm=closeM;closeM=function(){_cm();if(tvOn())setTimeout(()=>{const a=document.activeElement;if(!a||a===document.body||!vis(a))defFocus()},30)};
+/* een persoon kiezen springt in de tv-stand terug naar het bord */
+$('#people').addEventListener('click',e=>{if(!tvOn()||e.target.closest('.lk,.chk')||!e.target.closest('.pc'))return;setTimeout(focusCell,0)});
+const DIR={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
+const BACKK=new Set(['GoBack','BrowserBack','XF86Back','Back']);
+document.addEventListener('keydown',e=>{if(!tvOn()||e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey)return;
+ const k=e.key,kc=e.keyCode,tg=e.target,typing=tg&&tg.matches&&tg.matches('input:not([type=checkbox]):not([type=radio]),textarea');
+ if(BACKK.has(k)||kc===10009||kc===461||(k==='Backspace'&&!typing)){if(!deep())return;e.preventDefault();if(pushed)history.back();else tvBack();return}
+ if(k==='Escape'&&$('#ov').hidden){if(tvBack())e.preventDefault();return}
+ const d=DIR[k];
+ if(d){if(typing&&(d==='left'&&tg.selectionStart>0||d==='right'&&tg.selectionEnd<tg.value.length))return;e.preventDefault();nav(d);return}
+ if(k==='Enter'&&tg){
+  if(tg.tagName==='VIDEO'){e.preventDefault();tg.paused?tg.play():tg.pause();return}
+  if(tg.matches('input[type=checkbox],input[type=radio]')){e.preventDefault();tg.click();return}
+  if(tg.tagName==='SELECT'){e.preventDefault();try{tg.showPicker()}catch(x){tg.selectedIndex=(tg.selectedIndex+1)%tg.options.length;tg.dispatchEvent(new Event('change',{bubbles:true}))}return}}
+ /* kleurknoppen van de afstandsbediening in het spel */
+ const CK={403:'#bUndo',404:'#bHint',405:'#bCheck',406:'#bMenu'};
+ if(CK[kc]&&G&&!$('#game').hidden&&$('#ov').hidden){e.preventDefault();$(CK[kc]).click()}});
+/* eerste toets op de tv: zorg dat er iets focus heeft */
+document.addEventListener('keydown',e=>{if(tvOn()&&DIR[e.key]===undefined&&(document.activeElement===document.body||!document.activeElement))defFocus()},true);
+const _al=applyLang;applyLang=function(){_al();help()};
+applyTV();
+if(tvOn())setTimeout(()=>{if(document.activeElement===document.body)defFocus()},400);
+})();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)persist()});
 applyLang();
 }

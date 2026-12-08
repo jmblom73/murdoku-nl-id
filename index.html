@@ -2401,7 +2401,7 @@ const XT={nl:{xfB:'Voortgang meenemen',xfP:'Neem je voortgang (opgeloste zaken, 
   mrg:'Samenvoegen',mrgP:'Houdt van elke zaak de beste score. Er gaat niets verloren.',rep:'Vervangen',repP:'De voortgang op dit toestel wordt overschreven.',sure:'Zeker weten?',
   keep:'De tv-stand en de tekstgrootte blijven zoals ze op dit toestel staan.',
   ok:'Voortgang ingelezen',bad:'Dit is geen geldige voortgang.',other:'Deze voortgang hoort bij een andere app.',
-  mem:'Let op: hier wordt niets blijvend bewaard. De ingelezen voortgang geldt tot je de pagina sluit.',file:'voortgang'},
+  dlNo:'Bewaren als bestand lukt hier niet. Gebruik de code.',mem:'Let op: hier wordt niets blijvend bewaard. De ingelezen voortgang geldt tot je de pagina sluit.',file:'voortgang'},
  id:{xfB:'Pindahkan kemajuan',xfP:'Bawa kemajuan Anda (kasus yang terpecahkan, bintang, prestasi, statistik, dan pengaturan) ke ponsel, komputer, atau TV lain. Simpan di sini, lalu muat kembali di perangkat lain.',
   outT:'Simpan',dl:'Simpan sebagai berkas',share:'Bagikan…',code:'Tampilkan sebagai kode',qr:'Kode QR',copy:'Salin',copied:'Tersalin',
   codeP:'Salin kode ini dan tempelkan di perangkat lain pada bagian Muat.',
@@ -2415,7 +2415,7 @@ const XT={nl:{xfB:'Voortgang meenemen',xfP:'Neem je voortgang (opgeloste zaken, 
   mrg:'Gabungkan',mrgP:'Skor terbaik setiap kasus disimpan. Tidak ada yang hilang.',rep:'Ganti',repP:'Kemajuan di perangkat ini akan ditimpa.',sure:'Anda yakin?',
   keep:'Mode TV dan ukuran teks tetap seperti di perangkat ini.',
   ok:'Kemajuan dimuat',bad:'Ini bukan data kemajuan yang sah.',other:'Kemajuan ini milik aplikasi lain.',
-  mem:'Perhatian: di sini tidak ada yang disimpan secara permanen. Kemajuan yang dimuat berlaku sampai halaman ditutup.',file:'kemajuan'}};
+  dlNo:'Menyimpan sebagai berkas tidak bisa di sini. Gunakan kode.',mem:'Perhatian: di sini tidak ada yang disimpan secara permanen. Kemajuan yang dimuat berlaku sampai halaman ditutup.',file:'kemajuan'}};
 const xt=(k,...a)=>{const v=XT[LG()][k];return typeof v==='function'?v(...a):v};
 const xo=k=>XT[LG()==='nl'?'id':'nl'][k];
 const x2=k=>BOTH()&&!window.NLONLY?`<span class="sec2">${typeof xo(k)==='function'?'':xo(k)}</span>`:'';
@@ -2424,6 +2424,7 @@ const SITE={'kuyang-lanting-v1':'https://jmblom73.github.io/murdoku-banjar/','ra
 const FNAME={'kuyang-lanting-v1':'kuyang','ravensteyn-nl-v1':'ravensteyn','murdoku-ravensteyn-v1':'murdoku'}[KEY]||'murdoku';
 const LOCAL=['tv','fs'];
 const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+let XDL=null;try{if(inFrame&&window.claude&&claude.use)claude.use('downloads').then(x=>{XDL=x},()=>{})}catch(e){}
 const canStore=(()=>{try{const k=KEY+'-t';localStorage.setItem(k,'1');const ok=localStorage.getItem(k)==='1';localStorage.removeItem(k);return ok}catch(e){return false}})();
 /* base64url */
 const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
@@ -2486,7 +2487,7 @@ function openXfer(){const day=new Date().toISOString().slice(0,10),name=`${FNAME
  const canShare=!!(navigator.canShare&&window.File&&(()=>{try{return navigator.canShare({files:[new File(['{}'],'x.json',{type:'application/json'})]})}catch(e){return false}})());
  modal(`<h2>${xt('xfB')}${x2('xfB')}</h2><p class="mut">${xt('xfP')}</p>
  <h3>${xt('outT')}${x2('outT')}</h3>
- <div class="acts" style="justify-content:flex-start;flex-wrap:wrap">${inFrame?'':`<button class="btn pri" id="xDl" data-f>${xt('dl')}</button>`}${canShare&&!inFrame?`<button class="btn" id="xSh">${xt('share')}</button>`:''}<button class="btn${inFrame?' pri':''}" id="xCd"${inFrame?' data-f':''}>${xt('code')}</button>${SITE?`<button class="btn" id="xQr">${xt('qr')}</button>`:''}</div>
+ <div class="acts" style="justify-content:flex-start;flex-wrap:wrap">${inFrame&&!XDL?'':`<button class="btn pri" id="xDl" data-f>${xt('dl')}</button>`}${canShare&&!inFrame?`<button class="btn" id="xSh">${xt('share')}</button>`:''}<button class="btn${inFrame&&!XDL?' pri':''}" id="xCd"${inFrame&&!XDL?' data-f':''}>${xt('code')}</button>${SITE?`<button class="btn" id="xQr">${xt('qr')}</button>`:''}</div>
  <div id="xOut"></div>
  <h3>${xt('inT')}${x2('inT')}</h3>
  <div class="acts" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn" id="xPk">${xt('pick')}</button><input type="file" id="xFi" accept=".json,application/json,text/plain" hidden></div>
@@ -2496,7 +2497,7 @@ function openXfer(){const day=new Date().toISOString().slice(0,10),name=`${FNAME
  <p class="mut" style="font-size:14px">${xt('tvP')}</p>
  <div class="acts"><button class="btn pri" data-x>${t('close')}</button></div>`,d=>{bindClose(d);
   const out=d.querySelector('#xOut'),msgEl=d.querySelector('#xMsg'),body=()=>{const s=snap();delete s.xfOk;return JSON.stringify(wrap(s),null,1)};
-  const dlb=d.querySelector('#xDl');if(dlb)dlb.onclick=()=>download(name,body());
+  const dlb=d.querySelector('#xDl');if(dlb)dlb.onclick=()=>{if(inFrame&&XDL)XDL.save({filename:name,data:body()}).catch(e=>{if(!e||e.code!=='declined')msgEl.textContent=xt('dlNo')});else download(name,body())};
   const sh=d.querySelector('#xSh');if(sh)sh.onclick=()=>{navigator.share({files:[new File([body()],name,{type:'application/json'})],title:xt('xfB')}).catch(()=>{})};
   d.querySelector('#xCd').onclick=async()=>{const s=snap();delete s.xfOk;const c=await pack(wrap(s));
    out.innerHTML=`<p class="mut">${xt('codeP')}</p><div class="acts" style="justify-content:flex-start;flex-wrap:nowrap"><input class="inp" id="xCo" readonly style="letter-spacing:0;font-size:15px"><button class="btn" id="xCp">${xt('copy')}</button></div>`;

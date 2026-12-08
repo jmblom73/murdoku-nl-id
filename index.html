@@ -132,7 +132,7 @@ footer{color:var(--mut);font-size:14px;text-align:center;padding:30px 16px 40px}
   <div class="in">
    <h1>Murdoku<span class="apptag" id="appTag">NL·ID</span></h1>
    <p data-i="heroP"></p><p data-i2="heroP" class="sec2"></p>
-   <div class="cta"><button class="btn pri" id="bResume" hidden data-i="resume"></button><button class="btn" id="bTut" data-i="tutB"></button><button class="btn" id="bGuide" data-i="guideB"></button><button class="btn" id="bDossier" data-i="dossierB"></button><button class="btn" id="bVoc" data-i="vocB"></button><button class="btn" id="bCode" data-i="codeB"></button></div>
+   <div class="cta"><button class="btn pri" id="bResume" hidden data-i="resume"></button><button class="btn" id="bTut" data-i="tutB"></button><button class="btn" id="bGuide" data-i="guideB"></button><button class="btn" id="bDossier" data-i="dossierB"></button><button class="btn" id="bVoc" data-i="vocB"></button><button class="btn" id="bCode" data-i="codeB"></button><button class="btn" id="bDuel" data-i="duelB"></button></div>
    <div class="segrow"><div class="langseg" role="group" aria-label="Taal / Bahasa"><button data-lang="nl">Nederlands</button><button data-lang="id">Bahasa Indonesia</button><button data-lang="both">NL + ID</button></div>
    <div class="langseg modeseg" role="group" id="modeSeg"><button data-mode="auto"></button><button data-mode="light"></button><button data-mode="dark"></button></div><button class="btn setb" id="bSet" aria-label="Instellingen / Pengaturan"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button></div>
   </div>
@@ -1076,7 +1076,7 @@ portrait=function(k,bg,mood){let s=_portrait(k,bg);const L=LOOK[k];
 const TX={
 nl:{
  heroP:'Moord in Huize Ravensteyn. Zet iedere verdachte op de juiste plek in het huis, met niets dan logica en hun eigen verklaringen. Wie was er alleen met het slachtoffer?',
- resume:'Verder met je zaak',rulesB:'Hoe speel je?',dossierB:'Mijn dossier',codeB:'Zaakcode invoeren',daily:'Zaak van de dag',
+ resume:'Verder met je zaak',rulesB:'Hoe speel je?',dossierB:'Mijn dossier',codeB:'Zaakcode invoeren',duelB:'Duel',daily:'Zaak van de dag',
  levelsH:'Kies je niveau',levelsS:'Elke nieuwe zaak wordt ter plekke voor je bedacht, met precies één oplossing.',
  casesH:'De dossiers van Ravensteyn',casesS:'Twaalf verhaalzaken, van een rustig theekransje tot de laatste zaak.',
  footer:'Murdoku is een puzzelvorm van Manuel Garand. Deze versie met Huize Ravensteyn, zijn bewoners en tekeningen is helemaal zelf gemaakt.',
@@ -1152,7 +1152,7 @@ nl:{
 },
 id:{
  heroP:'Pembunuhan di Rumah Ravensteyn. Tempatkan setiap tersangka di posisi yang tepat di dalam rumah, hanya dengan logika dan keterangan mereka sendiri. Siapa yang berduaan saja dengan korban?',
- resume:'Lanjutkan kasus Anda',rulesB:'Cara bermain',dossierB:'Berkas saya',codeB:'Masukkan kode kasus',daily:'Kasus hari ini',
+ resume:'Lanjutkan kasus Anda',rulesB:'Cara bermain',dossierB:'Berkas saya',codeB:'Masukkan kode kasus',duelB:'Duel',daily:'Kasus hari ini',
  levelsH:'Pilih tingkat kesulitan',levelsS:'Setiap kasus baru dibuat khusus untuk Anda, dengan tepat satu jawaban.',
  casesH:'Berkas-berkas Ravensteyn',casesS:'Dua belas kasus bercerita, dari acara minum teh yang tenang sampai kasus terakhir.',
  footer:'Murdoku adalah bentuk teka-teki karya Manuel Garand. Versi ini, dengan Rumah Ravensteyn, para penghuninya dan semua gambarnya, dibuat sendiri.',
@@ -1546,7 +1546,7 @@ function gen(l,s,h){return new Promise(res=>{
 })}
 
 /* ---------- vensters ---------- */
-function modal(html,bind,lock){const d=$('#dlg');d.innerHTML=html;d.dataset.lock=lock?1:'';$('#ov').hidden=false;bind&&bind(d);const f=d.querySelector('[data-f]')||d.querySelector('button,input');f&&f.focus()}
+let LASTM=null;function modal(html,bind,lock){LASTM=[html,bind,lock];const d=$('#dlg');d.innerHTML=html;d.dataset.lock=lock?1:'';$('#ov').hidden=false;bind&&bind(d);const f=d.querySelector('[data-f]')||d.querySelector('button,input');f&&f.focus()}
 function closeM(){$('#ov').hidden=true;if(G&&!$('#game').hidden)$('#board').focus({preventScroll:true})}
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov'&&!$('#dlg').dataset.lock)closeM()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden&&!$('#dlg').dataset.lock)closeM()});
@@ -1657,7 +1657,7 @@ function renderHome(){
  $('#cases').innerHTML=STORIES.map((c,i)=>{const dn=SD((c.l+1)+'-'+c.s);return `<button class="case ${dn?'done':''}" data-i="${i}"><span class="no">${i+1}</span><span><b>${esc(stT(i))}</b>${sec(esc(STX.id[i][0]))}<span>${t('levels')[c.l]}${dn?` · <span class="stars">${starStr(dn.st)}</span> · ${fmt(dn.t)}`:''}</span></span></button>`}).join('');
  {const[y,w]=isoWeek(),ws=weekSeed(),dn=SD('6-'+ws),arc=w%4;$('#wkT').textContent=t('weekly')+': '+t('arcs')[arc][0];$('#wkP').innerHTML=esc(t('weekSub',w)).replace('8×8 · 7',S.hard?'9×9 · 8':'8×8 · 7')+(dn?` · <span class="stars">${starStr(dn.st)}</span>`:'');$('#wkIc').innerHTML=`<span><b>${w}</b><small>${LG()==='id'?'minggu':'week'}</small></span>`;$('#bWeek').textContent=t('weekGo')}
  {const on=xmasOn();$('#xmasCard').hidden=!on;if(on){const xs=XLV.map(l=>SD((l+1)+'-'+xSeed())?[l,SD((l+1)+'-'+xSeed()).st]:null).filter(Boolean);$('#xT').textContent=t('xmasT')+': '+t('xmas')[0];$('#xP').innerHTML=esc(t('xmasSub'))+(xs.length?' · '+xs.map(([l,s])=>`${t('levels')[l]} <span class="stars">${starStr(s)}</span>`).join(' · '):'')+sec(esc(TX.id.xmasT+': '+TX.id.xmas[0]));$('#bXmas').textContent=t('xmasGo');if(!$('#xSnow').firstChild)$('#xSnow').innerHTML=flakes(22)}}
- const L=S.last;$('#bResume').hidden=!(L&&S.prog[(L.l+1)+'-'+L.s]);
+ const L=S.last;$('#bResume').hidden=!(L&&S.prog[(L.meta&&L.meta.duel?'D':'')+(L.meta&&L.meta.hard?'Z':'')+(L.l+1)+'-'+L.s]);
  $('#bTut').textContent=S.tutDone?t('tutB'):t('first');$('#bTut').classList.toggle('pri',!S.tutDone&&$('#bResume').hidden);
 }
 $('#levels').addEventListener('click',e=>{const b=e.target.closest('.lvl');if(b){if(+b.dataset.l===9)return pickGiant();startCase(+b.dataset.l,10000+Math.floor(Math.random()*89999))}});
@@ -1781,8 +1781,8 @@ async function startCase(l,s,meta){
  if(!P){modal(`<h2>${t('failT')}</h2><p>${t('failP')}</p><div class="acts"><button class="btn pri" data-x>${t('ok')}</button></div>`,bindClose);return}
  if(meta.story!=null)P.victim=STORIES[meta.story].v;
  if(meta.xmas)P.victim=XV;
- const id=(HD?'Z':'')+(l+1)+'-'+s,pr=S.prog[id];
- G={P,l,s,id,meta,place:pr?pr.place:Array(P.N).fill(-1),marks:pr?pr.marks:[],notes:pr?pr.notes:{},used:pr?pr.used:[],time:pr?pr.time:0,hints:pr?pr.hints:0,wrong:0,sel:0,mode:'place',undo:[],solved:false,hintP:-1,hintStage:0,hintCells:[],bad:[]};
+ const id=(HD?'Z':'')+(l+1)+'-'+s,pk=(meta.duel?'D':'')+id,pr=S.prog[pk];
+ G={P,l,s,id,pk,meta,place:pr?pr.place:Array(P.N).fill(-1),marks:pr?pr.marks:[],notes:pr?pr.notes:{},used:pr?pr.used:[],time:pr?pr.time:0,hints:pr?pr.hints:0,wrong:pr&&pr.wrong||0,sel:0,mode:'place',undo:[],solved:false,hintP:-1,hintStage:0,hintCells:[],bad:[]};
  G.sel=G.place.findIndex(c=>c<0);
  S.last={l,s,meta};save();
  $('#home').hidden=true;$('#game').hidden=false;window.scrollTo(0,0);
@@ -1795,12 +1795,12 @@ async function startCase(l,s,meta){
  const chap=(lg,i)=>arcTx(lg,meta)[i].replace('{V}',personName(P,0,lg));
  const intro=hasArc(meta)?chap(LG(),1):st?stI(meta.story):t('introGen',nm(0),P.N-1),introI=hasArc(meta)?chap('id',1):st?STX.id[meta.story][1]:ti('introGen',personName(P,0,'id'),P.N-1);
  if(pr)msg(t('welcome',fmt(G.time)));else msg(t('start'));
- if(!pr)modal(`<h2>${esc(st?stT(meta.story):meta.xmas?t('xmasT')+': '+t('xmas')[0]:t('newCase'))}</h2><div style="display:flex;gap:14px;align-items:center"><div style="width:72px;height:72px;border-radius:50%;overflow:hidden;flex:none">${victimPortrait()}</div><p>${esc(intro)}${sec(esc(introI))}</p></div><p style="color:var(--mut)">${t('suspects')}: ${P.cast.map(k=>esc(LG()==='id'?CAST[k].id:CAST[k].n)).join(', ')}.</p>${P.liar?`<p style="background:var(--bad);color:#fff;border-radius:12px;padding:10px 14px;font-weight:600">${t('liarNote')}${sec(TX.id.liarNote)}</p>`:''}<div class="acts"><button class="btn" id="iR">${t('rulesT')}</button><button class="btn pri" data-x data-f>${t('begin')}</button></div>`,d=>{bindClose(d);d.querySelector('#iR').onclick=()=>modal(rulesHtml(),bindClose)});
+ if(!pr&&meta.duel)duelIntro(meta.duel);else if(!pr)modal(`<h2>${esc(st?stT(meta.story):meta.xmas?t('xmasT')+': '+t('xmas')[0]:t('newCase'))}</h2><div style="display:flex;gap:14px;align-items:center"><div style="width:72px;height:72px;border-radius:50%;overflow:hidden;flex:none">${victimPortrait()}</div><p>${esc(intro)}${sec(esc(introI))}</p></div><p style="color:var(--mut)">${t('suspects')}: ${P.cast.map(k=>esc(LG()==='id'?CAST[k].id:CAST[k].n)).join(', ')}.</p>${P.liar?`<p style="background:var(--bad);color:#fff;border-radius:12px;padding:10px 14px;font-weight:600">${t('liarNote')}${sec(TX.id.liarNote)}</p>`:''}<div class="acts"><button class="btn" id="iR">${t('rulesT')}</button><button class="btn pri" data-x data-f>${t('begin')}</button></div>`,d=>{bindClose(d);d.querySelector('#iR').onclick=()=>modal(rulesHtml(),bindClose)});
  clearInterval(timerId);timerId=setInterval(()=>{if(!G||G.solved||$('#game').hidden||!$('#ov').hidden||document.hidden)return;G.time++;$('#gTime').textContent=fmt(G.time);if(G.time%5===0)persist()},1000);
  $('#gTime').textContent=fmt(G.time);
 }
-function setTitles(){if(!G)return;const m=G.meta;$('#gT').textContent=m.tut?t('tutT'):m.xmas?t('xmasT')+': '+t('xmas')[0]:m.weekly!=null?t('weekly')+': '+t('arcs')[m.weekly][0]:m.story!=null?stT(m.story):m.daily?t('tDaily')+(m.date&&m.date!==today()?' · '+dlabel(m.date):''):t('tCase',code());$('#gS').textContent=m.tut?'4×4':t('sub',t('levels')[G.l]+(G.meta.hard?' · '+t('hardS'):''),G.P.N,code())}
-function persist(){if(!G||G.solved||G.meta.tut)return;S.prog[G.id]={place:G.place,marks:G.marks,notes:G.notes,used:G.used,time:G.time,hints:G.hints};save()}
+function setTitles(){if(!G)return;const m=G.meta;$('#gT').textContent=m.tut?t('tutT'):m.duel?t('duelB'):m.xmas?t('xmasT')+': '+t('xmas')[0]:m.weekly!=null?t('weekly')+': '+t('arcs')[m.weekly][0]:m.story!=null?stT(m.story):m.daily?t('tDaily')+(m.date&&m.date!==today()?' · '+dlabel(m.date):''):t('tCase',code());$('#gS').textContent=m.tut?'4×4':t('sub',t('levels')[G.l]+(G.meta.hard?' · '+t('hardS'):''),G.P.N,code())}
+function persist(){if(!G||G.solved||G.meta.tut)return;S.prog[G.pk||G.id]={place:G.place,marks:G.marks,notes:G.notes,used:G.used,time:G.time,hints:G.hints,wrong:G.wrong};save()}
 function buildBoard(){
  const P=G.P,N=P.N,b=$('#board');
  b.style.gridTemplateColumns=b.style.gridTemplateRows=`repeat(${N},minmax(0,1fr))`;
@@ -1911,7 +1911,7 @@ function tap(c){
  render();
 }
 function checkFull(){const P=G.P;if(G.place.some(c=>c<0))return;
- if(G.place.every((c,p)=>c===P.sol[p])){G.solved=true;delete S.prog[G.id];save();snd('win');msg(t('mapped'));setTimeout(accuse,700)}
+ if(G.place.every((c,p)=>c===P.sol[p])){G.solved=true;delete S.prog[G.pk||G.id];save();snd('win');msg(t('mapped'));setTimeout(accuse,700)}
  else{snd('bad');msg(t('fullWrong'))}}
 $('#bCheck').onclick=()=>{if(!G||G.solved)return;const P=G.P;G.bad=G.place.map((c,p)=>c>=0&&c!==P.sol[p]?p:-1).filter(p=>p>=0);
  const n=G.place.filter(c=>c>=0).length;
@@ -1961,8 +1961,8 @@ function solvedNews(){
  let body=t('story',nm(0),R,M,fmt(G.time),G.hints)+(Wn?t('weaponLine',LG()==='id'?Wn.id:Wn.n):''),bodyI=ti('story',personName(P,0,'id'),roomName(P,P.room[P.sol[0]],'id'),personName(P,P.murderer,'id'),fmt(G.time),G.hints)+(Wn?ti('weaponLine',Wn.id):'');
  if(hasArc(G.meta)){const ch=lg=>arcTx(lg,G.meta)[Wn?3:(G.meta.xmas?4:3)].replace('{V}',personName(P,0,lg)).split('{M}').join(personName(P,P.murderer,lg)).replace('{R}',roomName(P,P.room[P.sol[0]],lg)).replace('{V}',personName(P,0,lg)).replace('{W}',Wn?(lg==='id'?Wn.id:Wn.n):'');body=ch(LG())+' '+body;bodyI=ch('id')+' '+bodyI}
  const st0=G.meta.story;const nxt=st0!=null&&st0<STORIES.length-1?st0+1:null;const xn=G.meta.xmas&&G.l<3?G.l+1:null;
- modal(`<div class="paper"><div class="mast">${t('paper')}</div><div class="dt"><span>${d.getDate()} ${t('months')[d.getMonth()]} ${d.getFullYear()}</span><span>${t('extra')}</span></div><span class="stamp">${t('stamp')}</span><h3>${esc(head)}</h3>${BOTH()?`<p style="font-style:italic;margin:-4px 0 10px">${esc(headI)}</p>`:''}<div class="pics"><span class="pt">${ptr(P.murderer,'scared')}</span><p>${esc(body)}${BOTH()?`<span style="display:block;font-style:italic;margin-top:6px">${esc(bodyI)}</span>`:''}</p></div></div>${G.meta.story!=null?diaryCard(G.meta.story):''}<div class="bigstars" aria-label="${t('starsA',st)}">${starStr(st)}</div><div class="acts"><button class="btn" id="nHome">${t('toHome')}</button>${G.meta.daily?`<button class="btn" id="nShare">${t('share')}</button>`:''}${xn!=null?`<button class="btn pri" id="nXmas" data-f>${t('xmasNext')}</button>`:nxt!=null?`<button class="btn pri" id="nNext" data-f>${t('nextStory')}</button>`:`<button class="btn pri" id="nNew" data-f>${t('newOf',t('levels')[G.l])}</button>`}</div>`,dd=>{
-  dd.querySelector('#nHome').onclick=()=>{closeM();goHome()};const sh=dd.querySelector('#nShare');if(sh)sh.onclick=()=>shareDaily(sh);
+ modal(`<div class="paper"><div class="mast">${t('paper')}</div><div class="dt"><span>${d.getDate()} ${t('months')[d.getMonth()]} ${d.getFullYear()}</span><span>${t('extra')}</span></div><span class="stamp">${t('stamp')}</span><h3>${esc(head)}</h3>${BOTH()?`<p style="font-style:italic;margin:-4px 0 10px">${esc(headI)}</p>`:''}<div class="pics"><span class="pt">${ptr(P.murderer,'scared')}</span><p>${esc(body)}${BOTH()?`<span style="display:block;font-style:italic;margin-top:6px">${esc(bodyI)}</span>`:''}</p></div></div>${G.meta.story!=null?diaryCard(G.meta.story):''}<div class="bigstars" aria-label="${t('starsA',st)}">${starStr(st)}</div>${duelBox()}<div class="acts"><button class="btn" id="nHome">${t('toHome')}</button><button class="btn" id="nDuel">${esc(duelBtnTxt())}</button>${G.meta.daily?`<button class="btn" id="nShare">${t('share')}</button>`:''}${xn!=null?`<button class="btn pri" id="nXmas" data-f>${t('xmasNext')}</button>`:nxt!=null?`<button class="btn pri" id="nNext" data-f>${t('nextStory')}</button>`:`<button class="btn pri" id="nNew" data-f>${t('newOf',t('levels')[G.l])}</button>`}</div>`,dd=>{
+  dd.querySelector('#nHome').onclick=()=>{closeM();goHome()};const ndu=dd.querySelector('#nDuel');if(ndu)ndu.onclick=()=>duelShare();const sh=dd.querySelector('#nShare');if(sh)sh.onclick=()=>shareDaily(sh);
   const nx=dd.querySelector('#nXmas');if(nx)nx.onclick=()=>{closeM();startCase(xn,xSeed(),{xmas:1})};const n1=dd.querySelector('#nNext');if(n1)n1.onclick=()=>{closeM();const c=STORIES[nxt];startCase(c.l,c.s,{story:nxt})};
   const n2=dd.querySelector('#nNew');if(n2)n2.onclick=()=>{closeM();startCase(G.l,10000+Math.floor(Math.random()*89999))};
  },true);
@@ -2516,6 +2516,110 @@ function fromHash(ms){try{const h=/^#voortgang=(.+)$/.exec(location.hash);if(!h)
  setTimeout(()=>{parse(code).then(confirmIn,e=>toast(`<span><b>${esc(xt(e==='other'?'other':'bad'))}</b></span>`))},ms)}catch(e){}}
 fromHash(900);addEventListener('hashchange',()=>fromHash(50));
 })();
+/* ---------- duel: dezelfde zaak op de klok, uitslag doorsturen ---------- */
+const DX={nl:{
+ p:'Speel precies dezelfde zaak als iemand anders, op de klok. Na afloop stuur je je uitslag door: tijd, hints en fouten. Elke hint en elke foute beschuldiging kost 30 strafseconden. Wie de laagste eindtijd heeft, wint.',
+ name:'Je naam in de uitslag',namePh:'mag leeg blijven',
+ gotH:'Uitgedaagd?',gotP:'Plak hier het bericht, de link of de zaakcode die je kreeg.',gotPh:'plak hier het bericht of de code',gotGo:'Neem de uitdaging aan',
+ bad:'Hier staat geen zaakcode in. Een zaakcode ziet eruit als 3-48213, of Z3-48213 voor een zware zaak.',
+ newH:'Zelf iemand uitdagen',newP:'Kies een niveau. Je krijgt een nieuwe zaak, en na afloop stuur je je uitslag door.',
+ recent:'Je laatste duels',
+ introT:c=>'Duel · zaak '+c,
+ hN:h=>h===1?'1 hint':h+' hints',fN:f=>f===1?'1 fout':f+' fouten',
+ introOpp:(n,tm,h,f,sc)=>`${n} loste deze zaak op in ${tm}, met ${h} en ${f}. Eindtijd: ${sc}. Lukt het jou sneller?`,
+ introSolo:b=>`De klok loopt zodra je op ‘${b}’ drukt. Na afloop stuur je je uitslag door, zodat een ander dezelfde zaak kan spelen.`,
+ rules:'Elke hint en elke foute beschuldiging kost 30 strafseconden. Staat er een venster open, dan staat de klok stil.',
+ someone:'Je tegenstander',you:'Jij',cols:['','Tijd','Hints','Fouten','Eindtijd'],
+ win:d=>`Gewonnen, met ${d} voorsprong!`,lose:(n,d)=>`${n} wint, met ${d} voorsprong.`,tie:'Gelijkspel!',
+ chal:'Daag iemand uit',send:'Stuur je uitslag',
+ msg:(app,c,lv,tm,h,f,sc)=>`⚔️ Duel in ${app}\nIk loste zaak ${c} (${lv}) op in ${tm}, met ${h} en ${f}. Eindtijd: ${sc}.\nKun jij het sneller? Open de link, of plak dit hele bericht bij ‘Duel’ in de app.`,
+ msgVs:(app,c,n,a,b,res)=>`⚔️ Duel in ${app}, zaak ${c}\n${n}: ${a}\nIk: ${b}\n${res}\nWil een ander het ook proberen? Open de link, of plak dit hele bericht bij ‘Duel’ in de app.`,
+ resW:'Ik win!',resL:'Jij wint!',resT:'Gelijkspel!',
+ copyT:'Uitslag doorsturen',copyP:'Kopieer dit bericht en plak het in WhatsApp, een e-mail of een ander bericht.',copy:'Kopieer',copied:'Gekopieerd',close:'Sluiten',
+ askT:n=>`${n} daagt je uit!`,askP:'Speel dezelfde zaak en vergelijk daarna je uitslag.',later:'Later',play:'Speel het duel',vs:'tegen'
+},id:{
+ p:'Mainkan kasus yang persis sama dengan orang lain, dengan jam berjalan. Setelah selesai, kirimkan hasil Anda: waktu, petunjuk, dan kesalahan. Setiap petunjuk dan setiap tuduhan yang salah menambah 30 detik hukuman. Waktu akhir yang paling rendah menang.',
+ name:'Nama Anda di hasil',namePh:'boleh dikosongkan',
+ gotH:'Ditantang?',gotP:'Tempelkan di sini pesan, tautan, atau kode kasus yang Anda terima.',gotPh:'tempelkan pesan atau kode di sini',gotGo:'Terima tantangan',
+ bad:'Tidak ada kode kasus di sini. Kode kasus berbentuk seperti 3-48213, atau Z3-48213 untuk kasus berat.',
+ newH:'Tantang orang lain',newP:'Pilih tingkat. Anda mendapat kasus baru, dan setelah selesai Anda mengirimkan hasil Anda.',
+ recent:'Duel terakhir Anda',
+ introT:c=>'Duel · kasus '+c,
+ hN:h=>h+' petunjuk',fN:f=>f+' kesalahan',
+ introOpp:(n,tm,h,f,sc)=>`${n} memecahkan kasus ini dalam ${tm}, dengan ${h} dan ${f}. Waktu akhir: ${sc}. Bisakah Anda lebih cepat?`,
+ introSolo:b=>`Jam mulai berjalan begitu Anda menekan ‘${b}’. Setelah selesai, kirimkan hasil Anda agar orang lain dapat memainkan kasus yang sama.`,
+ rules:'Setiap petunjuk dan setiap tuduhan yang salah menambah 30 detik hukuman. Selama ada jendela yang terbuka, jam berhenti.',
+ someone:'Lawan Anda',you:'Anda',cols:['','Waktu','Petunjuk','Kesalahan','Waktu akhir'],
+ win:d=>`Anda menang, unggul ${d}!`,lose:(n,d)=>`${n} menang, unggul ${d}.`,tie:'Seri!',
+ chal:'Tantang orang lain',send:'Kirim hasil Anda',
+ msg:(app,c,lv,tm,h,f,sc)=>`⚔️ Duel di ${app}\nSaya memecahkan kasus ${c} (${lv}) dalam ${tm}, dengan ${h} dan ${f}. Waktu akhir: ${sc}.\nBisakah Anda lebih cepat? Buka tautannya, atau tempelkan seluruh pesan ini di menu ‘Duel’ dalam aplikasi.`,
+ msgVs:(app,c,n,a,b,res)=>`⚔️ Duel di ${app}, kasus ${c}\n${n}: ${a}\nSaya: ${b}\n${res}\nAda yang mau mencoba juga? Buka tautannya, atau tempelkan seluruh pesan ini di menu ‘Duel’ dalam aplikasi.`,
+ resW:'Saya menang!',resL:'Anda menang!',resT:'Seri!',
+ copyT:'Kirim hasil',copyP:'Salin pesan ini dan tempelkan di WhatsApp, email, atau pesan lain.',copy:'Salin',copied:'Tersalin',close:'Tutup',
+ askT:n=>`${n} menantang Anda!`,askP:'Mainkan kasus yang sama, lalu bandingkan hasil Anda.',later:'Nanti',play:'Mainkan duel',vs:'lawan'
+}};
+const dx=(k,...a)=>{const v=DX[LG()][k];return typeof v==='function'?v(...a):v};
+const dOth=()=>LG()==='nl'?'id':'nl';
+const d2=(k,...a)=>{if(!BOTH()||window.NLONLY)return'';const v=DX[dOth()][k];return `<span class="sec2">${esc(typeof v==='function'?v(...a):v)}</span>`};
+const DSITE={'kuyang-lanting-v1':'https://jmblom73.github.io/murdoku-banjar/','ravensteyn-nl-v1':'https://jmblom73.github.io/murdoku-nl/','murdoku-ravensteyn-v1':'https://jmblom73.github.io/murdoku-nl-id/'}[KEY]||location.href.split('#')[0];
+document.head.insertAdjacentHTML('beforeend','<style>.dbox{border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin:12px 0}.dbox table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.dbox th,.dbox td{padding:4px 6px;text-align:right;white-space:nowrap}.dbox th:first-child,.dbox td:first-child{text-align:left;white-space:normal;overflow-wrap:anywhere}.dbox th{font-size:13px;color:var(--mut);font-weight:600}.dbox tr.me td{font-weight:800}.dbox .vd{margin:8px 0 0;font-weight:800;font-size:18px}.dmsg{width:100%;min-height:150px;font:inherit;font-size:15px;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}.dlist{font-size:14px;color:var(--mut);margin:4px 0 0;padding-left:18px}@media(max-width:480px){.dbox th,.dbox td{padding:3px 3px;font-size:14px}}</style>');
+const dScore=r=>r.t+30*(r.h+r.f);
+const dName=n=>String(n||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,24);
+function dParse(txt){txt=String(txt||'');let m=/duel=([Zz]?)(10|[1-9])-(\d{1,9})(?:\.(\d{1,6})\.(\d{1,3})\.(\d{1,3})(?:\.([^\s&#]*))?)?/.exec(txt);
+ if(m){let n='';try{n=dName(decodeURIComponent(m[7]||''))}catch(e){}return{hard:m[1]?1:0,l:+m[2]-1,s:+m[3],o:m[4]!=null?{t:+m[4],h:+m[5],f:+m[6],n}:null}}
+ m=/(?:^|[^\w-])([Zz]?)(10|[1-9])\s*-\s*(\d{1,9})(?![\w-])/.exec(txt);
+ return m?{hard:m[1]?1:0,l:+m[2]-1,s:+m[3],o:null}:null}
+const dCode=p=>(p.hard?'Z':'')+(p.l+1)+'-'+p.s;
+function dPlay(p){closeM();startCase(p.l,p.s,{hard:p.hard,duel:{o:p.o}})}
+function openDuel(){
+ const lv=lvOrder().filter(l=>!(LEVELS[l]&&LEVELS[l].fixed));
+ const rec=(S.duels||[]).slice(-5).reverse().map(r=>`<li>${esc(r.c)} · ${dx('you')} ${fmt(dScore(r.me))}${r.o?` · ${esc(r.o.n||dx('someone'))} ${fmt(dScore(r.o))} ${dScore(r.me)<dScore(r.o)?'🏆':dScore(r.me)===dScore(r.o)?'=':''}`:''}</li>`).join('');
+ modal(`<h2>${esc(t('duelB'))}</h2><p>${esc(dx('p'))}${d2('p')}</p>
+ <label style="display:block;font-weight:700;margin:10px 0 4px" for="dNm">${esc(dx('name'))}</label><input class="inp" id="dNm" maxlength="24" autocomplete="nickname" placeholder="${esc(dx('namePh'))}" value="${esc(S.dName||'')}">
+ <h3 style="margin:16px 0 4px">${esc(dx('gotH'))}</h3><p style="margin:0 0 6px">${esc(dx('gotP'))}${d2('gotP')}</p><input class="inp" id="dIn" autocomplete="off" autocapitalize="characters" placeholder="${esc(dx('gotPh'))}"><p id="dErr" style="color:var(--bad)" hidden>${esc(dx('bad'))}</p><div class="acts" style="margin-top:8px"><button class="btn" id="dGo">${esc(dx('gotGo'))}</button></div>
+ <h3 style="margin:16px 0 4px">${esc(dx('newH'))}</h3><p style="margin:0 0 6px">${esc(dx('newP'))}${d2('newP')}</p>
+ <div class="plist">${lv.map(l=>{const N=lvN(l);return `<button data-dl="${l}" ${l===lv[0]?'data-f':''}><span><b>${t('levels')[l]}</b>${sec(TX[dOth()].levels[l])}<small>${N}×${N} · ${t('suspectsN',N-1)}${S.hard&&HARD[l]?' · '+t('hardS'):''}</small></span><span aria-hidden="true">›</span></button>`}).join('')}</div>
+ ${rec?`<h3 style="margin:16px 0 4px">${esc(dx('recent'))}</h3><ul class="dlist">${rec}</ul>`:''}
+ <div class="acts"><button class="btn" data-x>${t('cancel')}</button></div>`,d=>{bindClose(d);
+  const nm=d.querySelector('#dNm');nm.onchange=nm.onblur=()=>{S.dName=dName(nm.value);save()};
+  const go=()=>{S.dName=dName(nm.value);save();const p=dParse(d.querySelector('#dIn').value);if(!p){d.querySelector('#dErr').hidden=false;return}dPlay(p)};
+  d.querySelector('#dGo').onclick=go;d.querySelector('#dIn').onkeydown=e=>{if(e.key==='Enter')go()};
+  d.querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>{S.dName=dName(nm.value);save();const l=+b.dataset.dl;dPlay({l,s:10000+Math.floor(Math.random()*89999),hard:S.hard&&HARD[l]?1:0,o:null})})})}
+function duelIntro(D){const o=D&&D.o,c=code();
+ const opp=lg=>{const X=DX[lg];return X.introOpp(o.n||X.someone,fmt(o.t),X.hN(o.h),X.fN(o.f),fmt(dScore(o)))};
+ const tx=lg=>o?opp(lg):DX[lg].introSolo(TX[lg].begin);
+ const two=BOTH()&&!window.NLONLY;
+ modal(`<h2>⚔️ ${esc(dx('introT',c))}</h2><p>${esc(tx(LG()))}${two?`<span class="sec2">${esc(tx(dOth()))}</span>`:''}</p><p style="color:var(--mut)">${esc(dx('rules'))}${d2('rules')}</p>${G.P.liar?`<p style="background:var(--bad);color:#fff;border-radius:12px;padding:10px 14px;font-weight:600">${t('liarNote')}</p>`:''}<div class="acts"><button class="btn" id="iR">${t('rulesT')}</button><button class="btn pri" data-x data-f>${t('begin')}</button></div>`,d=>{bindClose(d);d.querySelector('#iR').onclick=()=>modal(rulesHtml(),bindClose)})}
+let DRES=null;
+function duelBox(){if(!G||G.meta.tut)return'';const me={t:G.time,h:G.hints,f:G.wrong},D=G.meta.duel,o=D&&D.o;
+ DRES={c:code(),l:G.l,me,o:o||null};
+ if(!D)return'';
+ S.duels=(S.duels||[]).concat([{c:code(),d:today(),me,o:o||null}]).slice(-20);save();
+ const row=(cls,n,r)=>`<tr class="${cls}"><td>${esc(n)}</td><td>${fmt(r.t)}</td><td>${r.h}</td><td>${r.f}</td><td>${fmt(dScore(r))}</td></tr>`;
+ const C=dx('cols');let vd='';
+ if(o){const a=dScore(me),b=dScore(o),df=fmt(Math.abs(a-b)),on=o.n||dx('someone');vd=a<b?esc(dx('win',df))+d2('win',df):a>b?esc(dx('lose',on,df))+d2('lose',o.n||DX[dOth()].someone,df):esc(dx('tie'))+d2('tie')}
+ return `<div class="dbox"><b>⚔️ ${esc(dx('introT',code()))}</b><table><tr>${C.map(x=>`<th>${esc(x)}</th>`).join('')}</tr>${row('me',(S.dName||dx('you')),me)}${o?row('',o.n||dx('someone'),o):''}</table>${vd?`<p class="vd">${vd}</p>`:''}</div>`}
+const duelBtnTxt=()=>G&&G.meta.duel?dx('send'):dx('chal');
+function dLink(){const r=DRES,n=encodeURIComponent(S.dName||'').replace(/\./g,'%2E');return DSITE+'#duel='+r.c+'.'+r.me.t+'.'+r.me.h+'.'+r.me.f+(n?'.'+n:'')}
+function dText(){const r=DRES,X=DX[LG()],app=document.title,me=r.me,o=r.o;
+ const sum=x=>`${fmt(dScore(x))} (${fmt(x.t)}, ${X.hN(x.h)}, ${X.fN(x.f)})`;
+ let s;if(o){const a=dScore(me),b=dScore(o);s=X.msgVs(app,r.c,o.n||X.someone,sum(o),sum(me),a<b?X.resW:a>b?X.resL:X.resT)}
+ else s=X.msg(app,r.c,TX[LG()].levels[r.l],fmt(me.t),X.hN(me.h),X.fN(me.f),fmt(dScore(me)));
+ return s+'\n'+dLink()}
+async function duelShare(){if(!DRES)return;const txt=dText();
+ try{if(navigator.share&&!window.matchMedia('(pointer:fine)').matches){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}
+ const back=G&&G.solved&&LASTM&&/id="nHome"/.test(LASTM[0])?LASTM:null;
+ modal(`<h2>${esc(dx('copyT'))}</h2><p>${esc(dx('copyP'))}${d2('copyP')}</p><textarea class="dmsg" id="dTx" readonly>${esc(txt)}</textarea><div class="acts">${navigator.share?`<button class="btn" id="dSh">${esc(t('share'))}</button>`:''}<button class="btn" id="dBk">${esc(dx('close'))}</button><button class="btn pri" id="dCp" data-f>${esc(dx('copy'))}</button></div>`,d=>{
+  const ta=d.querySelector('#dTx');
+  d.querySelector('#dCp').onclick=async e=>{const b=e.currentTarget;let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(x){try{ta.focus();ta.select();ok=document.execCommand('copy')}catch(_){}}b.textContent=ok?'✓ '+dx('copied'):dx('copy');if(!ok){ta.focus();ta.select()}};
+  const sh=d.querySelector('#dSh');if(sh)sh.onclick=()=>navigator.share({text:txt}).catch(()=>{});
+  d.querySelector('#dBk').onclick=()=>{if(back)modal(...back);else closeM()}})}
+$('#bDuel').onclick=openDuel;
+function duelHash(ms){try{const h=/^#duel=(.+)$/.exec(location.hash);if(!h)return;const p=dParse(location.hash);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+ if(!p)return;setTimeout(()=>{const n=p.o?(p.o.n||dx('someone')):'';const two=BOTH()&&!window.NLONLY;
+  modal(`<h2>⚔️ ${p.o?esc(dx('askT',n)):esc(t('duelB'))}</h2><p>${esc(dx('introT',dCode(p)))} · ${esc(t('levels')[p.l]||'')}</p>${p.o?`<p>${esc(dx('introOpp',n,fmt(p.o.t),dx('hN',p.o.h),dx('fN',p.o.f),fmt(dScore(p.o))))}</p>`:''}<p>${esc(dx('askP'))}${d2('askP')}</p><div class="acts"><button class="btn" data-x>${esc(dx('later'))}</button><button class="btn pri" id="dPl" data-f>${esc(dx('play'))}</button></div>`,d=>{bindClose(d);d.querySelector('#dPl').onclick=()=>dPlay(p)})},ms)}catch(e){}}
+duelHash(1100);addEventListener('hashchange',()=>duelHash(50));
+
 document.addEventListener('visibilitychange',()=>{if(document.hidden)persist()});
 applyLang();
 }

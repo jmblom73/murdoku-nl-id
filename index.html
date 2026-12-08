@@ -2423,6 +2423,7 @@ const GRP=/kuyang/.test(KEY)?'KUY':'RAV';
 const SITE={'kuyang-lanting-v1':'https://jmblom73.github.io/murdoku-banjar/','ravensteyn-nl-v1':'https://jmblom73.github.io/murdoku-nl/','murdoku-ravensteyn-v1':'https://jmblom73.github.io/murdoku-nl-id/'}[KEY];
 const FNAME={'kuyang-lanting-v1':'kuyang','ravensteyn-nl-v1':'ravensteyn','murdoku-ravensteyn-v1':'murdoku'}[KEY]||'murdoku';
 const LOCAL=['tv','fs'];
+const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 const canStore=(()=>{try{const k=KEY+'-t';localStorage.setItem(k,'1');const ok=localStorage.getItem(k)==='1';localStorage.removeItem(k);return ok}catch(e){return false}})();
 /* base64url */
 const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
@@ -2485,7 +2486,7 @@ function openXfer(){const day=new Date().toISOString().slice(0,10),name=`${FNAME
  const canShare=!!(navigator.canShare&&window.File&&(()=>{try{return navigator.canShare({files:[new File(['{}'],'x.json',{type:'application/json'})]})}catch(e){return false}})());
  modal(`<h2>${xt('xfB')}${x2('xfB')}</h2><p class="mut">${xt('xfP')}</p>
  <h3>${xt('outT')}${x2('outT')}</h3>
- <div class="acts" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn pri" id="xDl" data-f>${xt('dl')}</button>${canShare?`<button class="btn" id="xSh">${xt('share')}</button>`:''}<button class="btn" id="xCd">${xt('code')}</button>${SITE?`<button class="btn" id="xQr">${xt('qr')}</button>`:''}</div>
+ <div class="acts" style="justify-content:flex-start;flex-wrap:wrap">${inFrame?'':`<button class="btn pri" id="xDl" data-f>${xt('dl')}</button>`}${canShare&&!inFrame?`<button class="btn" id="xSh">${xt('share')}</button>`:''}<button class="btn${inFrame?' pri':''}" id="xCd"${inFrame?' data-f':''}>${xt('code')}</button>${SITE?`<button class="btn" id="xQr">${xt('qr')}</button>`:''}</div>
  <div id="xOut"></div>
  <h3>${xt('inT')}${x2('inT')}</h3>
  <div class="acts" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn" id="xPk">${xt('pick')}</button><input type="file" id="xFi" accept=".json,application/json,text/plain" hidden></div>
@@ -2495,7 +2496,7 @@ function openXfer(){const day=new Date().toISOString().slice(0,10),name=`${FNAME
  <p class="mut" style="font-size:14px">${xt('tvP')}</p>
  <div class="acts"><button class="btn pri" data-x>${t('close')}</button></div>`,d=>{bindClose(d);
   const out=d.querySelector('#xOut'),msgEl=d.querySelector('#xMsg'),body=()=>{const s=snap();delete s.xfOk;return JSON.stringify(wrap(s),null,1)};
-  d.querySelector('#xDl').onclick=()=>download(name,body());
+  const dlb=d.querySelector('#xDl');if(dlb)dlb.onclick=()=>download(name,body());
   const sh=d.querySelector('#xSh');if(sh)sh.onclick=()=>{navigator.share({files:[new File([body()],name,{type:'application/json'})],title:xt('xfB')}).catch(()=>{})};
   d.querySelector('#xCd').onclick=async()=>{const s=snap();delete s.xfOk;const c=await pack(wrap(s));
    out.innerHTML=`<p class="mut">${xt('codeP')}</p><div class="acts" style="justify-content:flex-start;flex-wrap:nowrap"><input class="inp" id="xCo" readonly style="letter-spacing:0;font-size:15px"><button class="btn" id="xCp">${xt('copy')}</button></div>`;

@@ -32,6 +32,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .daily .dBtns{display:grid;gap:8px}.daily .dBtns .btn{grid-column:auto!important}@media(max-width:600px){.daily .dBtns{grid-column:1/-1;grid-template-columns:1fr 1fr}}
 .plist{display:grid;gap:8px;margin:12px 0;width:100%}.plist button{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:inherit;font:inherit;text-align:left;cursor:pointer;width:100%}.plist button:hover,.plist button:focus-visible{border-color:var(--brass)}.plist small{display:block;color:var(--mut);font-size:14px;margin-top:2px}.plist .sec2{display:block}.saver{color:var(--mut);font-size:14px}
+@keyframes hxspin{to{transform:rotate(1turn)}}.dlg ol.hx{margin:6px 0 10px;padding-left:1.4em;display:flex;flex-direction:column;gap:8px;text-align:left}.dlg ol.hx li{line-height:1.4}.dlg ol.hx .sec2,.dlg .hxEnd .sec2{display:block;margin-top:2px}.dlg .hxEnd{text-align:left}
 </style>
 <style id="tvcss">
 /* TV-STAND: grote knoppen en duidelijke focus voor bediening met de afstandsbediening */
@@ -198,7 +199,7 @@ footer{color:var(--mut);font-size:14px;text-align:center;padding:30px 16px 40px}
 .rl{position:absolute;left:3px;top:3px;z-index:3;font-size:var(--lf,11px);font-weight:800;line-height:1.1;padding:1px 5px;border-radius:5px;background:rgba(255,250,240,.88);color:#3a1a24;max-width:calc(100% - 6px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cell.blk::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(20,6,15,.28) 0 3px,transparent 3px 9px);z-index:1}
 .cell.hl::before{content:"";position:absolute;inset:0;z-index:4;box-shadow:inset 0 0 0 4px #ffd25a;background:rgba(255,210,90,.22)}
-.cell.hint::before{content:"";position:absolute;inset:8%;z-index:4;border-radius:50%;border:4px dashed #4cc6bf;animation:spin 6s linear infinite}
+.cell.hint::before{content:"";position:absolute;inset:8%;z-index:4;border-radius:50%;border:4px dashed #4cc6bf;animation:hxspin 6s linear infinite}
 @keyframes spin{to{transform:rotate(1turn)}}
 .cell .x{position:absolute;inset:22%;z-index:5}.cell .x::before,.cell .x::after{content:"";position:absolute;left:50%;top:-6%;width:12%;height:112%;background:#1b0a14;border-radius:4px;transform:translateX(-50%) rotate(45deg);box-shadow:0 0 0 3px #fff4df}.cell .x::after{transform:translateX(-50%) rotate(-45deg)}
 .notes{position:absolute;inset:4px;z-index:5;display:flex;flex-wrap:wrap;align-content:flex-end;gap:2px}
@@ -1006,6 +1007,27 @@ nl:{
  hintReveal:(n,w)=>`${n} hoort hier: ${w}.`,
  hint1:n=>`Kijk naar ${n}: met de eigen verklaring en de rijen en kolommen die al bezet zijn, blijft er maar één vak over.`,
  hintN:(n,k)=>`Begin bij ${n}: met de eigen verklaring en de bezette rijen en kolommen blijven er ${k} vakken over (omcirkeld). Combineer met de andere verklaringen, of vraag nog een hint.`,
+ hxT:n=>`Hint: ${n}`,
+ hxIntro:n=>`Waar kan ${n} staan? Stap voor stap vallen alle vakken af, op één na.`,
+ hxList:c=>c.length>8?`${c.length} vakken`:c.length>1?c.slice(0,-1).join(', ')+' en '+c[c.length-1]:c[0],
+ hxOr:c=>c.length>8?c.slice(0,8).join(', ')+` of een van de ${c.length-8} andere`:c.length>1?c.slice(0,-1).join(', ')+' of '+c[c.length-1]:c[0],
+ hxThus:(w,l)=>`Dus ${w} staat niet in ${l}.`,
+ hxWall:'Op tafels, kasten en ander groot meubilair kan niemand staan.',
+ hxWeap:'Het moordwapen ligt in de kamer van het slachtoffer: het slachtoffer lag dus in een kamer met een voorwerp.',
+ hxLine:(q,r,c)=>`${q} staat al in ${r&&c?`rij ${r} en kolom ${c}`:r?`rij ${r}`:`kolom ${c}`}, en in elke rij en kolom staat maar één persoon.`,
+ hxAt:(q,c)=>`${q} staat al in ${c}.`,
+ hxNoRoom:(q,w,c)=>`Als ${w} in ${c} staat, blijft er geen plek over voor ${q}. Dat kan dus niet.`,
+ hxHyp:(w,c,r)=>`Stel dat ${w} in ${c} staat: ${r} Dat kan dus niet.`,
+ hxNone:q=>`dan blijft er voor ${q} geen enkel vak meer over.`,
+ hxNoRow:n=>`dan kan niemand meer in rij ${n} staan.`,
+ hxNoCol:c=>`dan kan niemand meer in kolom ${c} staan.`,
+ hxClash:(q,o,w)=>`dan moet ${q} in ${o} staan, en dat botst met ${w}.`,
+ hxMurder:'dan klopt de moordregel niet meer (de moordenaar is de enige die alleen met het slachtoffer in een kamer was).',
+ hxHard:(w,c)=>`Stel dat ${w} in ${c} staat: dan loopt de puzzel na een paar stappen vast. Probeer het maar.`,
+ hxEnd:w=>`Er blijft één vak over: ${w}.`,
+ hxNext:n=>`Zet ${n} daar zelf neer, of vraag nog een hint.`,
+ hxMsg:n=>`Uitleg bij ${n}: er blijft maar één vak over (omcirkeld).`,
+ hxWhy:(q,c)=>`Dat past niet bij ${c}: ${q}`,
  accT:'Wie is de moordenaar?',accP:v=>`Iedereen staat op zijn plek. Wijs de dader van de moord op ${v} aan.`,alibi:n=>`${n} heeft een waterdicht alibi. Wie was er als enige met het slachtoffer in dezelfde kamer?`,
  paper:'De Ravensteynse Courant',extra:'Extra editie',stamp:'Opgelost',
  heads:(M,V,R)=>[`${M} gearresteerd voor moord op ${V}`,`Dader ontmaskerd: ${M} pleegde moord in de ${R}`,`Raadsel van Ravensteyn opgelost: ${M} achter tralies`],
@@ -1027,7 +1049,7 @@ nl:{
 <li><b>Verklaringen.</b> Iedereen vertelt iets over waar hij was. Alles wat gezegd wordt is waar.<br><i>Naast</i> betekent direct links, rechts, boven of onder, in dezelfde kamer. <i>Links van</i> of <i>boven</i> betekent ergens in een kolom verder naar links, of een rij hoger. <i>Schuin naast</i> is diagonaal aangrenzend. <i>Tegen een buitenmuur</i> is een vak aan de rand van het huis.</li>
 <li><b>De moordenaar</b> is de enige persoon die alleen met het slachtoffer in een kamer was. Die regel kun je ook gebruiken om te puzzelen.</li></ol>
 <p><b>Bediening.</b> Kies een persoon in de lijst en tik op een vak. Tik op iemand op het bord om hem weer op te pakken. Met <i>Kruisje</i> streep je vakken weg, met <i>Notitie</i> zet je een gekleurd stipje voor de gekozen persoon. Gearceerde vakken liggen in een rij of kolom waar al iemand staat.</p>
-<p><b>Hints.</b> De eerste hint wijst de persoon aan met de minste mogelijkheden; een tweede hint zet die persoon neer. Zonder hints krijg je drie sterren, met één of twee hints twee sterren.</p>`
+<p><b>Hints.</b> De eerste hint legt stap voor stap uit waar één persoon moet staan, met de verklaringen die dat bewijzen, en omcirkelt dat vak. Een tweede hint zet die persoon neer. Staat er iemand verkeerd, dan zegt de hint welke verklaring niet klopt. Zonder hints krijg je drie sterren, met één of twee hints twee sterren.</p>`
 },
 id:{
  heroP:'Pembunuhan di Rumah Ravensteyn. Tempatkan setiap tersangka di posisi yang tepat di dalam rumah, hanya dengan logika dan keterangan mereka sendiri. Siapa yang berduaan saja dengan korban?',
@@ -1061,6 +1083,27 @@ id:{
  hintReveal:(n,w)=>`${n} seharusnya di sini: ${w}.`,
  hint1:n=>`Lihat ${n}: dengan keterangannya sendiri dan baris serta kolom yang sudah terisi, hanya tersisa satu kotak.`,
  hintN:(n,k)=>`Mulailah dari ${n}: dengan keterangannya sendiri dan baris serta kolom yang sudah terisi, tersisa ${k} kotak (dilingkari). Gabungkan dengan keterangan lain, atau minta petunjuk lagi.`,
+ hxT:n=>`Petunjuk: ${n}`,
+ hxIntro:n=>`Di mana ${n} bisa berada? Langkah demi langkah semua kotak gugur, kecuali satu.`,
+ hxList:c=>c.length>8?`${c.length} kotak`:c.length>1?c.slice(0,-1).join(', ')+' dan '+c[c.length-1]:c[0],
+ hxOr:c=>c.length>8?c.slice(0,8).join(', ')+` atau salah satu dari ${c.length-8} kotak lainnya`:c.length>1?c.slice(0,-1).join(', ')+' atau '+c[c.length-1]:c[0],
+ hxThus:(w,l)=>`Jadi ${w} tidak berada di ${l}.`,
+ hxWall:'Tidak ada yang bisa berada di atas meja, rak, dan perabot besar lainnya.',
+ hxWeap:'Senjata pembunuhan ada di ruangan korban: jadi korban berada di ruangan yang berisi sebuah benda.',
+ hxLine:(q,r,c)=>`${q} sudah berada di ${r&&c?`baris ${r} dan kolom ${c}`:r?`baris ${r}`:`kolom ${c}`}, dan di setiap baris dan kolom hanya ada satu orang.`,
+ hxAt:(q,c)=>`${q} sudah berada di ${c}.`,
+ hxNoRoom:(q,w,c)=>`Jika ${w} berada di ${c}, tidak ada lagi tempat untuk ${q}. Jadi itu tidak mungkin.`,
+ hxHyp:(w,c,r)=>`Misalkan ${w} berada di ${c}: ${r} Jadi itu tidak mungkin.`,
+ hxNone:q=>`maka tidak ada satu kotak pun lagi untuk ${q}.`,
+ hxNoRow:n=>`maka tidak ada yang bisa berada di baris ${n}.`,
+ hxNoCol:c=>`maka tidak ada yang bisa berada di kolom ${c}.`,
+ hxClash:(q,o,w)=>`maka ${q} harus berada di ${o}, dan itu bertabrakan dengan ${w}.`,
+ hxMurder:'maka aturan pembunuh tidak berlaku lagi (pembunuhnya adalah satu-satunya orang yang berduaan dengan korban di sebuah ruangan).',
+ hxHard:(w,c)=>`Misalkan ${w} berada di ${c}: setelah beberapa langkah teka-tekinya buntu. Silakan dicoba.`,
+ hxEnd:w=>`Tinggal satu kotak: ${w}.`,
+ hxNext:n=>`Tempatkan ${n} di sana sendiri, atau minta petunjuk lagi.`,
+ hxMsg:n=>`Penjelasan untuk ${n}: hanya tersisa satu kotak (dilingkari).`,
+ hxWhy:(q,c)=>`Itu tidak cocok dengan ${c}: ${q}`,
  accT:'Siapa pembunuhnya?',accP:v=>`Semua orang sudah di tempatnya. Tunjuk pelaku pembunuhan ${v}.`,alibi:n=>`${n} punya alibi yang kuat. Siapa satu-satunya orang yang berada di ruangan yang sama dengan korban?`,
  paper:'Harian Ravensteyn',extra:'Edisi khusus',stamp:'Terpecahkan',
  heads:(M,V,R)=>[`${M} ditangkap atas pembunuhan ${V}`,`Pelaku terungkap: ${M} membunuh di ${R}`,`Misteri Ravensteyn terpecahkan: ${M} masuk penjara`],
@@ -1082,7 +1125,7 @@ id:{
 <li><b>Keterangan.</b> Setiap orang menceritakan sesuatu tentang tempatnya. Semua yang dikatakan benar.<br><i>Di samping</i> berarti tepat di kiri, kanan, atas atau bawah, di ruangan yang sama. <i>Lebih ke kiri</i> atau <i>lebih ke atas</i> berarti di kolom mana pun yang lebih ke kiri, atau di baris yang lebih tinggi. <i>Serong bersebelahan</i> berarti bersebelahan secara diagonal. <i>Di dekat dinding luar</i> berarti kotak di tepi rumah.</li>
 <li><b>Pembunuhnya</b> adalah satu-satunya orang yang berduaan dengan korban di sebuah ruangan. Aturan ini juga bisa Anda pakai untuk memecahkan teka-teki.</li></ol>
 <p><b>Cara memakai.</b> Pilih seseorang dari daftar lalu ketuk sebuah kotak. Ketuk orang di papan untuk mengangkatnya lagi. Dengan <i>Coret</i> Anda mencoret kotak, dengan <i>Catatan</i> Anda memberi titik berwarna untuk orang yang dipilih. Kotak yang diarsir berada di baris atau kolom yang sudah terisi.</p>
-<p><b>Petunjuk.</b> Petunjuk pertama menunjuk orang dengan kemungkinan paling sedikit; petunjuk kedua menempatkan orang itu. Tanpa petunjuk Anda mendapat tiga bintang, dengan satu atau dua petunjuk dua bintang.</p>`
+<p><b>Petunjuk.</b> Petunjuk pertama menjelaskan langkah demi langkah di mana satu orang harus berada, dengan keterangan yang membuktikannya, lalu melingkari kotak itu. Petunjuk kedua menempatkan orang itu. Jika ada orang di tempat yang salah, petunjuk menyebutkan keterangan mana yang tidak cocok. Tanpa petunjuk Anda mendapat tiga bintang, dengan satu atau dua petunjuk dua bintang.</p>`
 }};
 const STX={
  nl:[['Thee om vier uur','Oom Ferdinand had iedereen uitgenodigd voor thee en een belangrijke mededeling over zijn testament. Om vijf over vier werd hij gevonden, zijn kopje nog warm. Niemand heeft het huis verlaten.'],
@@ -1143,7 +1186,7 @@ Object.assign(TX.nl,{
  gDiag:['naast de piano','links van X','schuin naast X','tegen een buitenmuur'],
  gCtl:[['Plaatsen','Kies een persoon in de lijst of in het rijtje portretten en tik op een vak. Tik op iemand op het bord om hem weer op te pakken.'],
   ['Kruisje','Streep vakken weg waar niemand kan staan.'],['Notitie','Zet een gekleurd stipje voor de gekozen persoon. Handig als je twijfelt tussen twee plekken.'],
-  ['Terug','Draait je laatste zet terug.'],['Hint','De eerste keer wijst hij de persoon met de minste mogelijkheden aan, de tweede keer zet hij die persoon neer. Hints kosten sterren.'],
+  ['Terug','Draait je laatste zet terug.'],['Hint','De eerste keer legt hij stap voor stap uit waar één persoon moet staan en waarom, de tweede keer zet hij die persoon neer. Hints kosten sterren.'],
   ['Controleer','Laat zien of wat er staat klopt. Dat is gratis.'],['Onderstreepte woorden','Tik erop en ze lichten op in de plattegrond.']],
  gTricks:[['Begin bij het sterkste spoor','Zoek een verklaring die maar een paar vakken toelaat: één stoel in het hele huis, een kleine kamer, een vaste rij. Zet die persoon eerst neer.'],
   ['Laat de arcering het werk doen','Elke persoon die staat, sluit een hele rij en kolom af. Na twee of drie plaatsingen blijft er vaak maar één vak over.'],
@@ -1191,7 +1234,7 @@ Object.assign(TX.id,{
  gDiag:['di samping piano','lebih ke kiri daripada X','serong bersebelahan dengan X','di dekat dinding luar'],
  gCtl:[['Tempatkan','Pilih seseorang dari daftar atau deretan potret, lalu ketuk sebuah kotak. Ketuk orang di papan untuk mengangkatnya lagi.'],
   ['Coret','Coret kotak yang tidak mungkin ditempati siapa pun.'],['Catatan','Beri titik berwarna untuk orang yang dipilih. Berguna kalau Anda ragu di antara dua tempat.'],
-  ['Urungkan','Membatalkan langkah terakhir Anda.'],['Petunjuk','Pertama kali, petunjuk menunjuk orang dengan kemungkinan paling sedikit; kedua kali, orang itu ditempatkan. Petunjuk mengurangi bintang.'],
+  ['Urungkan','Membatalkan langkah terakhir Anda.'],['Petunjuk','Pertama kali, petunjuk menjelaskan langkah demi langkah di mana satu orang harus berada dan alasannya; kedua kali, orang itu ditempatkan. Petunjuk mengurangi bintang.'],
   ['Periksa','Menunjukkan apakah yang sudah ditempatkan benar. Gratis.'],['Kata bergaris bawah','Ketuk kata itu, maka bagian denah yang sesuai akan menyala.']],
  gTricks:[['Mulai dari petunjuk terkuat','Cari keterangan yang hanya memungkinkan sedikit kotak: satu-satunya kursi di rumah, ruangan kecil, baris tertentu. Tempatkan orang itu lebih dulu.'],
   ['Biarkan arsiran bekerja','Setiap orang yang sudah ditempatkan menutup satu baris dan satu kolom. Setelah dua atau tiga orang, sering hanya tersisa satu kotak.'],
@@ -1521,6 +1564,100 @@ const nm=p=>personName(G.P,p,LG());
 const objL=o=>LG()==='id'?OBJ[o].id:OBJ[o].l;
 const wAt=c=>(G.P.weapons||[]).findIndex(w=>w.c===c);const wName=(i,lg)=>{const W=WEAP[G.P.weapons[i].k];return (lg||LG())==='id'?W.id:W.l};
 const whereOf=c=>{const P=G.P,N=P.N,o=P.obj[c],r=P.room[c],wi=wAt(c);return `${cap(roomName(P,r,LG()))}, ${COLS[c%N]}${(c/N|0)+1}${o?', '+objL(o):''}${wi>=0?', '+wName(wi):''}${BOTH()?` (${roomName(P,r,'id')}${o?', '+OBJ[o].id:''}${wi>=0?', '+wName(wi,'id'):''})`:''}`};
+const HXQ=lg=>lg;
+/* ---------- Hint met uitleg (waarom) ---------- */
+function hxExplain(P,place,force){
+ if(!force&&P.liar){const r=hxExplain(P,place,1);return r}
+ const PT=P.liar&&force===2?hyp(P,P.murderer):truthOf(P),X=ctxOf(PT),N=P.N,C=N*N,liarM=P.liar?P.murderer:-1;
+ const D0=baseDomains(PT,X),Y=c=>c/N|0,Xc=c=>c%N,cp=D=>D.map(d=>d.slice());
+ const fix=D=>{for(let p=0;p<N;p++)if(place[p]>=0){D[p].fill(0);D[p][place[p]]=1}return D};
+ const R=propagate(PT,X,fix(cp(D0)),true);
+ if(!R.ok)return P.liar&&force===1?hxExplain(P,place,2):null;
+ const relf=(t,a,b)=>{const ya=Y(a),xa=Xc(a),yb=Y(b),xb=Xc(b);switch(t){case'same':return P.room[a]===P.room[b];case'diff':return P.room[a]!==P.room[b];case'left':return xa<xb;case'right':return xa>xb;case'above':return ya<yb;case'below':return ya>yb;case'diag':return Math.abs(ya-yb)===1&&Math.abs(xa-xb)===1}return true};
+ const dr=(a,b)=>P.room[a]!==P.room[b];
+ // alle betrekkingen tussen twee personen, met de verklaring erbij (de leugenaar telt niet mee)
+ const rels=[...Array(N)].map(()=>[]);
+ PT.clues.forEach((cl,i)=>{const lie=cl.p===liarM;
+  if(BIN[cl.t]){rels[cl.p].push({i,q:cl.q,lie,f:(a,b)=>relf(cl.t,a,b)});rels[cl.q].push({i,q:cl.p,lie,f:(a,b)=>relf(cl.t,b,a)})}
+  if(cl.t==='alone')for(let q=0;q<N;q++)if(q!==cl.p){rels[cl.p].push({i,q,lie,f:dr});rels[q].push({i,q:cl.p,lie,f:dr})}});
+ const lineFree=(r,c)=>{for(let q=0;q<N;q++){const o=place[q];if(q!==r&&o>=0&&(Y(o)===Y(c)||Xc(o)===Xc(c)))return false}return true};
+ const relOK=(r,c)=>rels[r].every(x=>{const o=place[x.q];return o<0||x.f(c,o)});
+ // eenvoudig domein: eigen verklaringen + bezette rijen/kolommen + betrekkingen met wie al staat
+ const SD=[...Array(N)].map((_,r)=>{const d=new Uint8Array(C);if(place[r]>=0){d[place[r]]=1;return d}for(let c=0;c<C;c++)if(D0[r][c]&&lineFree(r,c)&&relOK(r,c))d[c]=1;return d});
+ const Dk=(()=>{const r=propagate(PT,X,cp(SD),false);return r.ok?r.D:null})();
+ const diag=(T,p,c)=>{for(let q=0;q<N;q++)if(q!==p&&!T[q].some(v=>v))return {k:'none',q};
+  for(let i=0;i<N;i++){let rw=false,cl=false;for(let q=0;q<N;q++)for(let j=0;j<N;j++){if(T[q][i*N+j])rw=true;if(T[q][j*N+i])cl=true}
+   if(!rw)return {k:'row',n:i};if(!cl)return {k:'col',n:i}}
+  if(!T[p].some(v=>v)){for(let q=0;q<N;q++){if(q===p)continue;let o=-1,k=0;for(let d=0;d<C;d++)if(T[q][d]){o=d;k++}if(k!==1)continue;
+    if(Y(o)===Y(c)||Xc(o)===Xc(c)||rels[p].some(x=>x.q===q&&!x.f(c,o)))return {k:'clash',q,o}}
+   return {k:'stuck'}}
+  return {k:'murder'}};
+ const tryAt=(B,p,c)=>{const T=cp(B);T[p].fill(0);T[p][c]=1;const r=propagate(PT,X,T,false);return r.ok?null:diag(T,p,c)};
+ const unary=cl=>!BIN[cl.t]&&cl.t!=='alone'&&cl.t!=='empty';
+ function why(p,c){
+  for(let i=0;i<PT.clues.length;i++){const cl=PT.clues[i];if(cl.p===p&&p!==liarM&&unary(cl)&&!unaryOK(PT,X,cl,c))return ['cl',i]}
+  for(let i=0;i<PT.clues.length;i++){const cl=PT.clues[i];if(cl.t==='empty'&&cl.p!==liarM&&P.room[c]===cl.r)return ['cl',i]}
+  if(p===0&&P.weapons&&!P.weapons.some(w=>P.room[w.c]===P.room[c]))return ['weap'];
+  if(!walkable(P,c))return ['wall'];
+  for(let q=0;q<N;q++){const o=place[q];if(q!==p&&o>=0&&(Y(o)===Y(c)||Xc(o)===Xc(c)))return ['line',q]}
+  for(const x of rels[p]){const o=place[x.q];if(!x.lie&&o>=0&&!x.f(c,o))return ['rel',x.i,x.q]}
+  for(const x of rels[p]){if(x.lie||place[x.q]>=0)continue;let sup=false;
+   for(let o=0;o<C&&!sup;o++)if(SD[x.q][o]&&Y(o)!==Y(c)&&Xc(o)!==Xc(c)&&x.f(c,o))sup=true;
+   if(!sup)return ['relD',x.i,x.q]}
+  let d=tryAt(SD,p,c);if(d)return ['hyp',d];
+  if(Dk){d=tryAt(Dk,p,c);if(d)return ['hyp',d]}
+  return ['hard']}
+ const ORD={cl:0,weap:1,wall:2,line:3,rel:4,relD:5,hyp:6,hard:7};
+ let best=null;
+ for(let p=0;p<N;p++){if(place[p]>=0||!R.D[p])continue;const s=P.sol[p];
+  let k=0;for(let c=0;c<C;c++)k+=R.D[p][c];if(k!==1||!R.D[p][s])continue;
+  const groups=new Map();
+  for(let c=0;c<C;c++){if(c===s)continue;const w=why(p,c);
+   const key=w[0]==='hyp'?'hyp:'+JSON.stringify(w[1]):w.join(':');
+   if(!groups.has(key))groups.set(key,{w,cells:[]});groups.get(key).cells.push(c)}
+  const steps=[...groups.values()].sort((a,b)=>ORD[a.w[0]]-ORD[b.w[0]]||(a.w[1]>b.w[1]?1:-1));
+  let cost=steps.length;for(const g of steps){if(g.w[0]==='hyp')cost+=2+g.cells.length;if(g.w[0]==='hard')cost+=30;if(g.w[0]==='relD')cost+=1}
+  if(p===liarM)cost+=50;
+  if(!best||cost<best.cost)best={p,s,steps,cost}}
+ if(!best&&P.liar&&force===1)return hxExplain(P,place,2);
+ return best;
+}
+/* waarom staat iemand op de verkeerde plek? */
+function hxWrong(P,place,p){
+ const PT=truthOf(P),X=ctxOf(PT),c=place[p],liarM=P.liar?P.murderer:-1;
+ for(let i=0;i<PT.clues.length;i++){const cl=PT.clues[i];if(cl.p===liarM)continue;
+  if(cl.t==='empty'&&P.room[c]===cl.r)return i;
+  if(cl.p===p&&!BIN[cl.t]&&cl.t!=='alone'&&cl.t!=='empty'&&!unaryOK(PT,X,cl,c))return i;
+  const other=BIN[cl.t]?(cl.p===p?cl.q:cl.q===p?cl.p:-1):-1;
+  if(other>=0&&place[other]>=0){const a=cl.p===p?c:place[other],b=cl.p===p?place[other]:c;
+   const N=P.N,ya=a/N|0,xa=a%N,yb=b/N|0,xb=b%N;
+   const ok={same:P.room[a]===P.room[b],diff:P.room[a]!==P.room[b],left:xa<xb,right:xa>xb,above:ya<yb,below:ya>yb,diag:Math.abs(ya-yb)===1&&Math.abs(xa-xb)===1}[cl.t];
+   if(!ok)return i}
+  if(cl.t==='alone'){const sp=cl.p;
+   if(sp===p){for(let q=0;q<P.N;q++)if(q!==p&&place[q]>=0&&P.room[place[q]]===P.room[c])return i}
+   else if(place[sp]>=0&&P.room[place[sp]]===P.room[c])return i}
+ }
+ return -1;
+}
+/* tekst */
+const hxCell=c=>COLS[c%G.P.N]+((c/G.P.N|0)+1);
+const hxQ=(i,lg)=>{const P=G.P,cl=P.clues[i],tx=clueParts(P,cl,HXQ(lg)).map(x=>typeof x==='string'?x:x.t).join('');return cl.p===0?tx:personName(P,cl.p,lg)+': “'+tx+'”'};
+const hxWho=(p,lg,cap1)=>p?personName(G.P,p,lg):TX[lg][cap1?'TheVictim':'theVictim'];
+function hxStep(g,p,lg){const T=TX[lg],w=g.w,P=G.P,who=hxWho(p,lg),cells=g.cells.map(hxCell),L=T.hxList(cells);
+ let src;switch(w[0]){
+  case'wall':src=T.hxWall;break;
+  case'weap':src=T.hxWeap;break;
+  case'cl':src=hxQ(w[1],lg);break;
+  case'line':{const o=G.place[w[1]],c=g.cells[0],rw=g.cells.some(x=>(x/P.N|0)===(o/P.N|0)),cl=g.cells.some(x=>x%P.N===o%P.N);src=T.hxLine(hxWho(w[1],lg,1),rw?(o/P.N|0)+1:0,cl?COLS[o%P.N]:'');break}
+  case'rel':src=hxQ(w[1],lg)+' '+T.hxAt(hxWho(w[2],lg,1),hxCell(G.place[w[2]]));break;
+  case'relD':return hxQ(w[1],lg)+' '+T.hxNoRoom(hxWho(w[2],lg),who,T.hxOr(cells));
+  case'hyp':{const d=w[1];return d.k==='stuck'?T.hxHard(who,T.hxOr(cells)):T.hxHyp(who,T.hxOr(cells),d.k==='none'?T.hxNone(hxWho(d.q,lg)):d.k==='row'?T.hxNoRow(d.n+1):d.k==='col'?T.hxNoCol(COLS[d.n]):d.k==='clash'?T.hxClash(hxWho(d.q,lg),hxCell(d.o),who):T.hxMurder)}
+  case'hard':return T.hxHard(who,T.hxOr(cells))}
+ return src+' '+T.hxThus(who,L)}
+function hxShow(H){const P=G.P,p=H.p,L1=LG(),L2=L1==='id'?'nl':'id',two=BOTH();
+ const li=H.steps.map(g=>`<li>${esc(hxStep(g,p,L1))}${two?`<span class="sec2">${esc(hxStep(g,p,L2))}</span>`:''}</li>`).join('');
+ const T1=TX[L1],T2=TX[L2],w1=whereOf(H.s);
+ modal(`<h2>${esc(T1.hxT(hxWho(p,L1,1)))}${two?`<span class="sec2">${esc(T2.hxT(hxWho(p,L2,1)))}</span>`:''}</h2><p>${esc(T1.hxIntro(hxWho(p,L1)))}${two?`<span class="sec2">${esc(T2.hxIntro(hxWho(p,L2)))}</span>`:''}</p><ol class="hx">${li}</ol><p class="hxEnd"><b>${esc(T1.hxEnd(w1))}</b> ${esc(T1.hxNext(hxWho(p,L1)))}${two?`<span class="sec2">${esc(T2.hxEnd(hxCell(H.s)))} ${esc(T2.hxNext(hxWho(p,L2)))}</span>`:''}</p><div class="acts"><button class="btn pri" data-x data-f>${esc(T1.understood)}</button></div>`,bindClose)}
 const pcol=p=>p===0?'#3b3540':CAST[G.P.cast[p-1]].bg;
 const ini=p=>p===0?'†':nm(p).split(' ').pop()[0];
 const ptr=(p,mood)=>p===0?victimPortrait():portrait(CAST[G.P.cast[p-1]].k,CAST[G.P.cast[p-1]].bg,mood);
@@ -1671,17 +1808,21 @@ $('#bCheck').onclick=()=>{if(!G||G.solved)return;const P=G.P;G.bad=G.place.map((
 $('#bHint').onclick=()=>{
  if(!G||G.solved)return;const P=G.P,N=P.N;G.hints++;snd('hint');
  const wrong=G.place.map((c,p)=>c>=0&&c!==P.sol[p]?p:-1).filter(p=>p>=0);
- if(wrong.length){const p=wrong[0];G.bad=[p];msg(t('hintWrong',nm(p),p===0));render();setTimeout(()=>{G.bad=[];render()},2600);return}
+ if(wrong.length){const p=wrong[0];G.bad=[p];let i=-1;try{i=hxWrong(P,G.place,p)}catch(e){}
+  msg(t('hintWrong',nm(p),p===0)+(i>=0?' '+t('hxWhy',hxQ(i,LG()),hxCell(G.place[p])):''));render();setTimeout(()=>{G.bad=[];render()},i>=0?6000:2600);return}
+ if(G.hintStage===1&&G.hintP>=0&&G.place[G.hintP]<0){const best=G.hintP,W=best?nm(best):t('TheVictim');
+  snap();G.place[best]=P.sol[best];G.hintP=-1;G.hintStage=0;G.hintCells=[];
+  let nx=-1;for(let p=0;p<N;p++)if(G.place[p]<0){nx=p;break}G.sel=nx;
+  msg(t('hintReveal',W,whereOf(P.sol[best])));render();checkFull();return}
+ let H=null;try{H=hxExplain(P,G.place)}catch(e){console.warn(e)}
+ if(H){G.hintP=H.p;G.hintStage=1;G.sel=H.p;G.hintCells=[H.s];render();msg(t('hxMsg',hxWho(H.p,LG())));hxShow(H);return}
  const PT=truthOf(P),X=ctxOf(PT),D=baseDomains(PT,X);
  const cand=p=>{const out=[];for(let c=0;c<N*N;c++){if(!D[p][c])continue;const y=c/N|0,x=c%N;let ok=true;
   for(let q=0;q<N&&ok;q++){const o=G.place[q];if(q!==p&&o>=0&&((o/N|0)===y||o%N===x))ok=false}
   for(const pr of X.pairs[p]){const o=G.place[pr.q];if(o>=0&&!pr.f(c,o)){ok=false;break}}if(ok)out.push(c)}return out};
  let best=-1,bl=null;for(let p=0;p<N;p++){if(G.place[p]>=0)continue;const l=cand(p);if(!bl||l.length<bl.length){best=p;bl=l}}
  if(best<0)return;
- const who=best?nm(best):t('theVictim'),W=best?nm(best):t('TheVictim');
- if(G.hintP===best&&G.hintStage===1){snap();G.place[best]=P.sol[best];G.hintP=-1;G.hintStage=0;G.hintCells=[];
-  let nx=-1;for(let p=0;p<N;p++)if(G.place[p]<0){nx=p;break}G.sel=nx;
-  msg(t('hintReveal',W,whereOf(P.sol[best])));render();checkFull();return}
+ const who=best?nm(best):t('theVictim');
  G.hintP=best;G.hintStage=1;G.sel=best;G.hintCells=bl;
  msg(bl.length===1?t('hint1',who):t('hintN',who,bl.length));
  render();

@@ -33,6 +33,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .daily .dBtns{display:grid;gap:8px}.daily .dBtns .btn{grid-column:auto!important}@media(max-width:600px){.daily .dBtns{grid-column:1/-1;grid-template-columns:1fr 1fr}}
 .plist{display:grid;gap:8px;margin:12px 0;width:100%}.plist button{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:inherit;font:inherit;text-align:left;cursor:pointer;width:100%}.plist button:hover,.plist button:focus-visible{border-color:var(--brass)}.plist small{display:block;color:var(--mut);font-size:14px;margin-top:2px}.plist .sec2{display:block}.saver{color:var(--mut);font-size:14px}
 @keyframes hxspin{to{transform:rotate(1turn)}}.dlg ol.hx{margin:6px 0 10px;padding-left:1.4em;display:flex;flex-direction:column;gap:8px;text-align:left}.dlg ol.hx li{line-height:1.4}.dlg ol.hx .sec2,.dlg .hxEnd .sec2{display:block;margin-top:2px}.dlg .hxEnd{text-align:left}
+.hardrow{display:flex;gap:14px;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin:0 0 14px}.hardrow .meta{color:var(--mut);font-size:14px}.hardrow .btn{flex:none;min-width:84px}.hardrow .btn[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.gbox{padding:12px 14px;border-radius:16px;border:2px dashed var(--line);background:var(--panel)}.gbox .cl{margin:6px 0 0}.cl.sil{font-style:italic;color:var(--mut)}
 </style>
 <style id="tvcss">
 /* TV-STAND: grote knoppen en duidelijke focus voor bediening met de afstandsbediening */
@@ -154,6 +156,7 @@ footer{color:var(--mut);font-size:14px;text-align:center;padding:30px 16px 40px}
  </div>
  <section class="wrap sec" style="padding-top:8px">
   <h2 data-i="levelsH"></h2><p class="sub" data-i="levelsS"></p>
+  <div class="hardrow" id="hardRow"></div>
   <div class="levels" id="levels"></div>
  </section>
  <section class="wrap sec">
@@ -506,7 +509,7 @@ const CAST=[
  {n:'Jachtopziener Wim',id:'Penjaga Hutan Wim',k:'jager',bg:'#4a6a3a'}
 ];
 const VICTIMS=['Oom Ferdinand','Tante Wilhelmina','Notaris Verbeek','Baron Van Hoogh','Lady Marguerite','Meneer Goudsmit'];
-const COLS='ABCDEFGH';
+const COLS='ABCDEFGHIJKLMNOP';
 const VID={'Oom Ferdinand':'Paman Ferdinand','Tante Wilhelmina':'Bibi Wilhelmina','Notaris Verbeek':'Notaris Verbeek','Baron Van Hoogh':'Baron Van Hoogh','Lady Marguerite':'Lady Marguerite','Meneer Goudsmit':'Tuan Goudsmit','Kapitein Zeeman':'Kapten Zeeman','Mevrouw Van Tol':'Nyonya Van Tol','Erfgenaam Jasper':'Ahli Waris Jasper','Juwelier Abramsz':'Pedagang Permata Abramsz','Dominee Hartog':'Pendeta Hartog','Inspecteur Vos':'Inspektur Vos','Kolonel Ravensteyn':'Kolonel Ravensteyn'};
 const LEVELS=[
  {name:'Makkelijk',n:4,k:[3,4],obj:.38,look:0,w:{room:6,on:5,beside:4,row:2,col:2,notroom:2,edge:1,same:1}},
@@ -514,11 +517,15 @@ const LEVELS=[
  {name:'Moeilijk',n:6,k:[5,6],obj:.42,look:1,w:{room:2,on:2,beside:3,row:1,col:1,notroom:3,edge:1,notedge:1,same:2,diff:3,left:2,right:2,above:2,below:2,diag:1,alone:1,empty:1,wroom:1,nwroom:1}},
  {name:'Meesterdetective',n:7,k:[6,7],obj:.42,look:1,w:{room:1,on:2,beside:3,row:1,col:1,notroom:3,edge:1,notedge:2,same:2,diff:3,left:2,right:2,above:2,below:2,diag:2,alone:2,empty:1,wroom:1,nwroom:1}},
  {name:'Leugenaar',n:6,k:[5,6],obj:.4,look:1,liar:1,w:{room:2,notroom:3,edge:1,notedge:1,same:2,diff:3,left:2,right:2,above:2,below:2,wroom:2,nwroom:2}},
- {name:'Weekzaak',n:8,k:[7,8],obj:.4,look:1,w:{room:1,on:2,beside:3,row:1,col:1,notroom:3,edge:1,notedge:2,same:2,diff:3,left:2,right:2,above:2,below:2,diag:2,alone:2,empty:1,wroom:1,nwroom:1}}
+ {name:'Weekzaak',n:8,k:[7,8],obj:.4,look:1,w:{room:1,on:2,beside:3,row:1,col:1,notroom:3,edge:1,notedge:2,same:2,diff:3,left:2,right:2,above:2,below:2,diag:2,alone:2,empty:1,wroom:1,nwroom:1}},
+ {name:'Meesterdetective',n:8,k:[7,8],obj:.42,look:1,fast:1,glob:1,silent:1,w:{room:1,on:2,beside:3,row:1,col:1,notroom:3,edge:1,notedge:2,same:2,diff:3,left:2,right:2,above:2,below:2,diag:2,alone:2,empty:1,wroom:1,nwroom:1,up1:2,down1:2,left1:2,right1:2}},
+ {name:'Grootmeester',n:9,k:[8,9],obj:.42,look:1,fast:1,glob:2,silent:2,w:{room:1,on:2,beside:3,row:1,col:1,notroom:3,edge:1,notedge:2,same:2,diff:3,left:2,right:2,above:2,below:2,diag:2,alone:2,empty:1,wroom:1,nwroom:1,up1:2,down1:2,left1:2,right1:2}},
+ {name:'Groot raster',n:12,k:[11,13],obj:.4,look:1,fast:1,glob:2,silent:3,xl:1,w:{room:1,on:2,beside:3,row:1,col:1,notroom:3,edge:1,notedge:2,same:2,diff:3,left:2,right:2,above:2,below:2,diag:2,alone:2,empty:1,wroom:1,nwroom:1,up1:2,down1:2,left1:2,right1:2}},
+ {name:'Reuzenzaak',n:16,k:[14,16],obj:.4,fixed:1,xl:1,w:{}}
 ];
 const NEG={room:'notroom',notroom:'room',edge:'notedge',notedge:'edge',same:'diff',diff:'same',left:'right',right:'left',above:'below',below:'above',wroom:'nwroom',nwroom:'wroom'};
 const VW={room:3,on:3,beside:3,row:1,col:1,edge:1};
-const BIN={same:1,diff:1,left:1,right:1,above:1,below:1,diag:1};
+const BIN={same:1,diff:1,left:1,right:1,above:1,below:1,diag:1,up1:1,down1:1,left1:1,right1:1};
 
 /* ---------- Plattegrond ---------- */
 function makeLayout(r,N,K){
@@ -587,12 +594,13 @@ function ctxOf(P){
  for(let c=0;c<C;c++){const y=c/N|0,x=c%N,s=new Set();
   [[y-1,x],[y+1,x],[y,x-1],[y,x+1]].forEach(([a,b])=>{if(a<0||b<0||a>=N||b>=N)return;const d=a*N+b;if(P.room[d]===P.room[c]&&P.obj[d])s.add(P.obj[d])});adj.push(s)}
  const pairs=[...Array(N)].map(()=>[]);
- const rel=(t,a,b)=>{const ya=a/N|0,xa=a%N,yb=b/N|0,xb=b%N;switch(t){case'same':return P.room[a]===P.room[b];case'diff':return P.room[a]!==P.room[b];case'left':return xa<xb;case'right':return xa>xb;case'above':return ya<yb;case'below':return ya>yb;case'diag':return Math.abs(ya-yb)===1&&Math.abs(xa-xb)===1}};
+ const rel=(t,a,b)=>{const ya=a/N|0,xa=a%N,yb=b/N|0,xb=b%N;switch(t){case'same':return P.room[a]===P.room[b];case'diff':return P.room[a]!==P.room[b];case'left':return xa<xb;case'right':return xa>xb;case'above':return ya<yb;case'below':return ya>yb;case'diag':return Math.abs(ya-yb)===1&&Math.abs(xa-xb)===1;case'up1':return ya===yb-1;case'down1':return ya===yb+1;case'left1':return xa===xb-1;case'right1':return xa===xb+1}};
  for(const cl of P.clues){
   if(BIN[cl.t]){pairs[cl.p].push({q:cl.q,f:(a,b)=>rel(cl.t,a,b)});pairs[cl.q].push({q:cl.p,f:(a,b)=>rel(cl.t,b,a)})}
   if(cl.t==='alone')for(let q=0;q<N;q++)if(q!==cl.p){pairs[cl.p].push({q,f:(a,b)=>P.room[a]!==P.room[b]});pairs[q].push({q:cl.p,f:(a,b)=>P.room[a]!==P.room[b]})}
  }
- return {N,C,adj,pairs};
+ const glob=(P.globals||[]).map(g=>{const S=new Uint8Array(C);for(let c=0;c<C;c++)S[c]=g.t==='gon'?(P.obj[c]===g.o?1:0):g.t==='groom'?(P.room[c]===g.r?1:0):g.t==='gedge'?(((c/N|0)===0||c%N===0||(c/N|0)===N-1||c%N===N-1)?1:0):0;return {S,k:g.k}});
+ return {N,C,adj,pairs,glob};
 }
 function unaryOK(P,X,cl,c){const N=P.N,y=c/N|0,x=c%N,e=y===0||x===0||y===N-1||x===N-1;
  switch(cl.t){case'room':return P.room[c]===cl.r;case'notroom':return P.room[c]!==cl.r;case'on':return P.obj[c]===cl.o;case'beside':return X.adj[c].has(cl.o);case'row':return y===cl.k;case'col':return x===cl.k;case'edge':return e;case'notedge':return !e;case'wroom':return P.room[c]===P.room[P.weapons[cl.wi].c];case'nwroom':return P.room[c]!==P.room[P.weapons[cl.wi].c]}return true}
@@ -620,7 +628,7 @@ function countSolutions(P,cap,X){
   return true}
  function bt(depth){
   if(cnt>=cap)return;
-  if(depth===N){const R=P.room[pos[0]];let m=0,who=-1;for(let p=1;p<N;p++)if(P.room[pos[p]]===R){m++;who=p}if(m===1&&(!P.forceM||who===P.forceM)){cnt++;if(!first)first=pos.slice()}return}
+  if(depth===N){if(X.glob)for(const g of X.glob){let m=0;for(let p=1;p<N;p++)if(g.S[pos[p]])m++;if(m!==g.k)return}const R=P.room[pos[0]];let m=0,who=-1;for(let p=1;p<N;p++)if(P.room[pos[p]]===R){m++;who=p}if(m===1&&(!P.forceM||who===P.forceM)){cnt++;if(!first)first=pos.slice()}return}
   let bp=-1,bl=null;
   const rowCan=new Array(N).fill(0),colCan=new Array(N).fill(0);
   for(let p=0;p<N;p++){if(pos[p]>=0)continue;const l=[];for(const c of lists[p])if(okCell(p,c)){l.push(c);rowCan[c/N|0]=1;colCan[c%N]=1}
@@ -653,6 +661,11 @@ function propagate(P,X,D,allowLook){
   let ch=false;
   for(let p=0;p<N;p++)for(const pr of X.pairs[p]){const dq=D[pr.q];
    for(let c=0;c<C;c++)if(D[p][c]){let sup=false;const y=c/N|0,x=c%N;for(let o=0;o<C;o++)if(dq[o]&&(o/N|0)!==y&&o%N!==x&&pr.f(c,o)){sup=true;break}if(!sup){D[p][c]=0;ch=true}}}
+  // algemene aanwijzingen: precies k personen in vakkenverzameling S
+  if(X.glob)for(const g of X.glob){const def=[],pos=[];for(let p=1;p<N;p++){let any=false,all=true;for(let c=0;c<C;c++)if(D[p][c]){if(g.S[c])any=true;else all=false}if(any)pos.push(p);if(any&&all)def.push(p)}
+   if(def.length>g.k||pos.length<g.k)return null;
+   if(def.length===g.k){for(const p of pos)if(!def.includes(p))for(let c=0;c<C;c++)if(D[p][c]&&g.S[c]){D[p][c]=0;ch=true}}
+   else if(pos.length===g.k){for(const p of pos)for(let c=0;c<C;c++)if(D[p][c]&&!g.S[c]){D[p][c]=0;ch=true}}}
   // moordregel
   const vrooms=new Set();for(let c=0;c<C;c++)if(D[0][c])vrooms.add(P.room[c]);
   if(vrooms.size===1){const R=[...vrooms][0];const can=[],fixed=[];
@@ -698,7 +711,8 @@ function cluePool(P,X,p,lv,isV){
   if(P.room[o]===R){if(q!==0)add({t:'same',q})}else add({t:'diff',q});
   if(q===0)continue;
   add({t:x<xq?'left':'right',q});add({t:y<yq?'above':'below',q});
-  if(Math.abs(y-yq)===1&&Math.abs(x-xq)===1)add({t:'diag',q});}
+  if(Math.abs(y-yq)===1&&Math.abs(x-xq)===1)add({t:'diag',q});
+  if(y===yq-1)add({t:'up1',q});if(y===yq+1)add({t:'down1',q});if(x===xq-1)add({t:'left1',q});if(x===xq+1)add({t:'right1',q});}
  (P.weapons||[]).forEach((wp,wi)=>add({t:P.room[wp.c]===R?'wroom':'nwroom',wi}));
  return out;
 }
@@ -720,8 +734,73 @@ function liarLogical(P){for(let q=1;q<P.N;q++){const H=hyp(P,q),X=ctxOf(H),r=pro
 function truthOf(P){return P.liar?Object.assign({},P,{clues:P.clues.map(c=>c.p===P.murderer?Object.assign({},c,{t:NEG[c.t]}):c),forceM:0}):P}
 function key(cl){return [cl.t,cl.p,cl.q,cl.r,cl.o,cl.k,cl.wi].join(':')}
 
-function generate(levelIdx,seed){const CAP=levelIdx>=3?12:levelIdx===2?20:60;const LIAR=!!LEVELS[levelIdx].liar;
- const lv=LEVELS[levelIdx],r=rngOf(seed*7919+levelIdx*104729+13);
+/* ---------- Zware zaken (extra, de basis blijft gelijk) ---------- */
+const WX={up1:2,down1:2,left1:2,right1:2};
+const HARD=[
+ {n:5,k:[4,5],obj:.4,look:1,glob:1,silent:1,w:{room:4,on:3,beside:4,row:1,col:1,notroom:3,edge:1,notedge:1,same:2,diff:2,left:1,right:1,alone:1,empty:1}},
+ {n:6,k:[5,6],obj:.42,look:1,glob:1,silent:1,w:{room:2,on:2,beside:3,row:1,col:1,notroom:3,edge:1,notedge:1,same:2,diff:3,left:2,right:2,above:2,below:2,diag:1,alone:1,empty:1,wroom:1,nwroom:1,up1:1,down1:1,left1:1,right1:1}},
+ {n:7,k:[6,7],obj:.42,look:1,glob:1,silent:2,w:{room:1,on:2,beside:3,row:1,col:1,notroom:3,edge:1,notedge:2,same:2,diff:3,left:2,right:2,above:2,below:2,diag:2,alone:2,empty:1,wroom:1,nwroom:1,up1:2,down1:2,left1:2,right1:2}},
+ {n:8,k:[7,8],obj:.42,look:1,glob:2,silent:2,fast:1,w:{room:1,on:2,beside:3,row:1,col:1,notroom:3,edge:1,notedge:2,same:2,diff:3,left:2,right:2,above:2,below:2,diag:2,alone:2,empty:1,wroom:1,nwroom:1,up1:2,down1:2,left1:2,right1:2}},
+ null,
+ {n:9,k:[8,9],obj:.42,look:1,glob:2,silent:3,fast:1,w:{room:1,on:2,beside:3,row:1,col:1,notroom:3,edge:1,notedge:2,same:2,diff:3,left:2,right:2,above:2,below:2,diag:2,alone:2,empty:1,wroom:1,nwroom:1,up1:2,down1:2,left1:2,right1:2}},
+ {n:9,k:[8,9],obj:.42,look:1,glob:2,silent:3,fast:1,w:{room:1,on:2,beside:3,row:1,col:1,notroom:3,edge:1,notedge:2,same:2,diff:3,left:2,right:2,above:2,below:2,diag:2,alone:2,empty:1,wroom:1,nwroom:1,up1:2,down1:2,left1:2,right1:2}},
+ {n:10,k:[9,10],obj:.42,look:1,glob:2,silent:3,fast:1,w:{room:1,on:2,beside:3,row:1,col:1,notroom:3,edge:1,notedge:2,same:2,diff:3,left:2,right:2,above:2,below:2,diag:2,alone:2,empty:1,wroom:1,nwroom:1,up1:2,down1:2,left1:2,right1:2}}
+];
+function globalPool(P){const N=P.N,C=N*N,out=[];
+ const on={};for(let p=1;p<N;p++){const o=P.obj[P.sol[p]];if(o)on[o]=(on[o]||0)+1}
+ for(const o in on)if(on[o]===1&&P.obj.filter(x=>x===o).length>=3)out.push({t:'gon',o,k:1});
+ const inR=new Array(P.K).fill(0);for(let p=1;p<N;p++)inR[P.room[P.sol[p]]]++;
+ for(let r=0;r<P.K;r++)if(inR[r]>=1&&inR[r]<=4)out.push({t:'groom',r,k:inR[r]});
+ let ed=0;for(let p=1;p<N;p++){const c=P.sol[p],y=c/N|0,x=c%N;if(y===0||x===0||y===N-1||x===N-1)ed++}out.push({t:'gedge',k:ed});
+ return out}
+function generateHard(levelIdx,seed){const lv=HARD[levelIdx];if(!lv)return generate(levelIdx,seed);const r=rngOf(seed*7919+levelIdx*104729+977);
+ const P=generateFast(lv,levelIdx,seed,r);if(P)P.hard=1;return P}
+/* snelle generator: uniek = logisch op te lossen (propagatie is veilig), geen telling nodig */
+function generateFast(lv,levelIdx,seed,r){const LOOK=!!lv.look&&lv.n<=10;
+ const solvedBy=(P,look)=>{const X=ctxOf(P);const pr=propagate(P,X,baseDomains(P,X),look);return pr.ok&&pr.solved?pr:null};
+ const dsum=P=>{const X=ctxOf(P);const pr=propagate(P,X,baseDomains(P,X),false);if(!pr.ok)return 1e9;if(pr.solved)return -1;let s=0;for(const d of pr.D)for(const v of d)s+=v;return s};
+ for(let house=0;house<40;house++){
+  const H=buildHouse(r,lv);if(!H)continue;
+  const S=placeSolution(r,H);if(!S)continue;
+  const N=H.N;
+  const cast=shuffle(r,[...CAST.keys()]).slice(0,N-1);
+  const P=Object.assign({},H,{level:levelIdx,seed,sol:S.sol,murderer:S.murderer,cast,victim:pick(r,VICTIMS),clues:[],globals:[],liar:0});
+  {const nw=Math.min(WEAP.length,N>=8?4:3),Rv=H.room[S.sol[0]],others=shuffle(r,[...Array(H.K).keys()].filter(k=>k!==Rv)).slice(0,nw-1),ws=shuffle(r,[...WEAP.keys()]).slice(0,nw);
+   const rooms=shuffle(r,[Rv,...others]);P.weapons=rooms.map((k,i)=>{const cs=[...Array(N*N).keys()].filter(c=>H.room[c]===k);return {k:ws[i],c:pick(r,cs)}});
+   P.weapon=rooms.indexOf(Rv)}
+  if(lv.glob){const gp=shuffle(r,globalPool(P));P.globals=gp.slice(0,lv.glob)}
+  const X0=ctxOf(P);
+  const pools=[...Array(N).keys()].map(p=>cluePool(P,X0,p,lv,p===0));
+  if(pools.some(pl=>!pl.length))continue;
+  for(let att=0;att<6;att++){
+   let clues=pools.map(pl=>Object.assign({},wpick(r,pl)));P.clues=clues;
+   let cur=dsum(P),guard=0;
+   while(cur>=0&&guard<N*4){guard++;let best=null,bc=1e9;
+    for(let i=0;i<10;i++){const p=Math.floor(r()*N);if(clues.filter(c=>c.p===p).length>=(p===0?2:3))continue;
+     const cand=Object.assign({},wpick(r,pools[p]));if(clues.some(c=>key(c)===key(cand)))continue;
+     P.clues=clues.concat([cand]);const sc=dsum(P);if(sc<bc){bc=sc;best=cand}}
+    if(best)clues.push(best);P.clues=clues;cur=dsum(P);if(cur>=1e9)break}
+   if(cur!==-1)continue;
+   // overbodige aanwijzingen weghalen; sommige verdachten mogen helemaal zwijgen
+   let silent=0;const order=shuffle(r,[...clues.keys()]).sort((a,b)=>(clues[a].p===0)-(clues[b].p===0));const drop=new Set();
+   for(const i of order){const cl=clues[i];const left=clues.filter((c,j)=>!drop.has(j)&&c.p===cl.p).length;
+    if(left<2&&(cl.p===0||silent>=(lv.silent||0)))continue;
+    P.clues=clues.filter((c,j)=>j!==i&&!drop.has(j));if(solvedBy(P,LOOK)){drop.add(i);if(left<2)silent++}}
+   for(const gi of [...P.globals.keys()].reverse()){const keep=P.globals;P.globals=keep.filter((g,j)=>j!==gi);P.clues=clues.filter((c,j)=>!drop.has(j));if(!solvedBy(P,LOOK))P.globals=keep}
+   clues=clues.filter((c,j)=>!drop.has(j));P.clues=clues;
+   const pr=solvedBy(P,LOOK);if(!pr)continue;
+   P.clues=clues.map(c=>{const o=Object.assign({},c);delete o.w;return o});
+   P.silent=[...Array(N).keys()].filter(p=>p>0&&!P.clues.some(c=>c.p===p));
+   P.rating=pr.look?3:pr.adv?2:1;
+   return P;
+  }
+ }
+ return null;
+}
+/* vaste reuzenzaken 16×16 (vooraf gemaakt) */
+const RZ=[{"N":16,"K":15,"room":[13,13,13,13,14,14,14,14,14,14,2,2,2,2,2,2,13,13,13,13,13,14,14,14,14,14,2,2,2,8,8,8,13,13,13,13,13,14,14,14,14,14,2,2,2,8,8,8,13,13,13,13,13,14,14,14,14,14,2,2,2,8,8,8,13,13,13,13,6,14,14,14,14,14,3,3,3,8,8,8,13,13,13,13,6,6,6,6,0,0,0,3,3,3,3,8,13,4,4,4,4,6,6,6,0,0,0,3,3,3,3,8,5,5,4,4,4,4,4,6,0,0,0,0,0,9,9,9,5,5,5,4,4,4,4,6,6,6,0,0,0,10,10,10,5,5,5,5,5,4,4,4,4,6,0,0,0,10,10,10,7,5,5,5,5,5,4,4,4,6,6,6,6,10,10,10,7,7,7,7,5,5,5,5,4,6,6,6,1,1,1,1,7,7,7,7,7,5,5,5,4,6,6,6,1,1,1,11,7,7,7,7,7,7,5,5,4,4,4,12,1,1,11,11,7,7,7,7,7,7,5,5,5,4,4,12,12,11,11,11,7,7,7,7,7,7,5,5,5,4,4,12,12,11,11,11],"types":[1,12,14,3,0,10,2,9,8,5,11,7,6,13,4],"obj":[null,"tapijt",null,null,null,"kast","bed",null,"stoel","stoel",null,null,null,"ezel",null,null,null,"kist",null,null,"hobbelpaard",null,"bed",null,null,"kast","harnas",null,"beeld",null,"stoel",null,null,"hobbelpaard","kist",null,"spiegel","bed","bed","plant","stoel",null,null,null,null,"stoel","bank","klok","kist",null,null,"kist","kist",null,"bed",null,"stoel",null,null,null,"harnas",null,"klok",null,null,"spiegel","tapijt",null,null,null,"kast","stoel","stoel","stoel",null,"eettafel","eettafel",null,"biljart","biljart",null,"spiegel",null,"tapijt",null,null,null,"haard","stoel","tafel","vat",null,"plant","tafel","plant","kist","kist","kast",null,null,null,null,null,null,null,null,"stoel","stoel",null,null,"tafel",null,"klok",null,"stoel",null,"kast",null,"kast",null,"plant",null,"stoel",null,"stoel","tafel",null,"plant",null,"tapijt","beeld","tafel",null,null,"klok",null,null,"bank","tafel",null,null,null,null,"vat",null,"klok",null,"klok","klok","kast",null,null,"stoel",null,null,null,"fornuis","vat","vat","vat",null,"klok","plant",null,null,"klok","kast","tapijt",null,"tapijt",null,null,null,null,"stoel","vat","plant",null,null,null,null,null,null,"klok","tafel","bank",null,"bank",null,null,"plant",null,"bad",null,"bad",null,null,null,"plant",null,null,null,null,null,null,null,"orgel",null,null,null,"bad","bad",null,null,null,null,null,null,null,null,null,null,"tapijt",null,null,"bad","plant","plant",null,"plant","bank","klok",null,"stoel",null,"bureau","stoel","vleugel","vleugel","tapijt",null,"tapijt","plant",null,null,null,"klok","tapijt",null,"tafel",null,null,null,null,"harp",null],"big":[{"k":"eettafel","c":75},{"k":"biljart","c":78},{"k":"vleugel","c":237}],"level":9,"seed":1,"sol":[150,32,172,83,219,73,191,29,119,98,196,245,142,232,49,10],"murderer":9,"cast":[3,6,5,10,0,14,15,8,7,11,13,12,1,9,4],"victim":"Tante Wilhelmina","clues":[{"p":0,"t":"beside","o":"klok"},{"p":1,"t":"down1","q":7},{"p":2,"t":"up1","q":6},{"p":4,"t":"down1","q":10},{"p":5,"t":"col","k":9},{"p":6,"t":"right","q":7},{"p":9,"t":"below","q":14},{"p":15,"t":"row","k":0},{"p":11,"t":"col","k":5},{"p":9,"t":"col","k":2},{"p":10,"t":"left1","q":11},{"p":9,"t":"right1","q":14},{"p":11,"t":"empty","r":0},{"p":4,"t":"up1","q":13},{"p":3,"t":"room","r":13},{"p":4,"t":"empty","r":11},{"p":7,"t":"right1","q":2},{"p":6,"t":"up1","q":10},{"p":2,"t":"col","k":12},{"p":1,"t":"beside","o":"hobbelpaard"},{"p":8,"t":"row","k":7}],"globals":[{"t":"groom","r":10,"k":1}],"liar":0,"weapons":[{"k":0,"c":250},{"k":1,"c":14},{"k":2,"c":56},{"k":5,"c":154}],"weapon":0,"silent":[12,13,14],"rating":2},{"N":16,"K":16,"room":[1,1,1,1,1,1,15,15,15,15,6,6,6,6,6,6,1,1,1,1,1,1,1,7,7,7,6,6,6,12,12,12,1,1,1,5,5,5,5,7,11,11,11,6,12,12,12,12,1,1,5,5,5,5,5,7,11,14,14,14,13,13,12,12,5,5,5,5,5,11,11,11,11,14,14,14,13,13,13,12,4,5,5,5,11,11,9,9,9,14,14,14,13,13,13,12,4,4,4,11,11,11,9,9,9,14,14,13,13,13,13,12,4,4,4,11,11,11,9,9,9,14,0,0,0,13,13,12,4,4,4,4,11,11,9,9,9,0,0,0,0,13,13,12,4,4,4,8,8,8,9,9,9,0,0,0,0,13,13,12,4,4,4,8,8,8,9,9,9,0,0,0,0,3,12,12,4,8,8,8,8,8,9,10,10,10,0,0,0,3,3,12,4,8,8,8,8,8,8,10,10,10,10,0,3,3,3,3,8,8,2,2,2,2,2,10,10,10,10,10,3,3,3,3,2,2,2,2,2,2,2,10,10,10,10,10,3,3,3,3,2,2,2,2,2,2,2,10,10,10,10,3,3,3,3,3],"types":[15,3,14,0,7,11,8,4,1,9,2,12,10,5,13,6],"obj":["klok",null,"klok",null,"klok",null,null,null,"kast","stoel","bank","stoel",null,"bank",null,null,null,"eettafel","eettafel",null,null,null,"tafel","plant",null,null,"bank","biljart","biljart","tapijt","bank",null,"stoel",null,null,null,null,"vat",null,"kast",null,null,"kerkbank","bank",null,null,"bank","bank",null,null,null,null,"stoel",null,"vat",null,null,null,"kist","kist",null,null,"beeld","klok",null,null,"vat","vat","vat",null,"plant",null,"plant","spiegel",null,"tapijt",null,null,null,null,null,null,"vat","vat",null,null,null,null,"bad","spiegel","kist","hobbelpaard","plant",null,null,null,null,"harp","stoel",null,null,"plant",null,null,"bad",null,null,"tafel","tafel",null,null,null,"stoel","tapijt",null,"kerkbank",null,null,"kist",null,null,null,null,"trap","trap","plant",null,null,null,null,"stoel","tapijt",null,null,null,null,null,null,"trap","klok","plant","plant",null,null,"stoel",null,null,"stoel",null,"plant",null,"tapijt","bad","trap","aquarium","aquarium","plant",null,null,"beeld",null,"vleugel","vleugel",null,"fornuis","fornuis",null,"kist","plant",null,"trap",null,null,"stoel",null,null,"stoel","stoel",null,null,null,null,"bad","bank","haard",null,"plant",null,"trap","kast","tapijt",null,"stoel","tafel",null,"stoel","fornuis","stoel",null,null,null,"stoel","bank","trap",null,null,null,null,"plant","plant",null,null,"bank",null,"beeld","tapijt",null,null,null,null,null,null,"tapijt",null,"ezel",null,"harnas","ezel",null,"bank","beeld",null,null,null,null,"piano",null,null,null,null,"beeld",null,"bank",null,null,"beeld",null,null,null,null,"plant",null,"tafel","kast","tafel","tapijt"],"big":[{"k":"eettafel","c":17},{"k":"vleugel","c":161},{"k":"biljart","c":27}],"level":9,"seed":2,"sol":[106,210,232,93,255,115,166,75,201,145,135,20,5,188,48,46],"murderer":7,"cast":[10,6,2,11,3,8,7,1,14,5,0,9,15,13,12],"victim":"Notaris Verbeek","clues":[{"p":0,"t":"room","r":14},{"p":6,"t":"right1","q":12},{"p":8,"t":"on","o":"stoel"},{"p":10,"t":"same","q":6},{"p":11,"t":"diff","q":0},{"p":14,"t":"same","q":11},{"p":3,"t":"right1","q":13},{"p":4,"t":"row","k":15},{"p":1,"t":"beside","o":"harnas"},{"p":3,"t":"left1","q":15},{"p":6,"t":"left1","q":10},{"p":6,"t":"beside","o":"bad"},{"p":4,"t":"down1","q":2},{"p":7,"t":"col","k":11},{"p":5,"t":"up1","q":10},{"p":1,"t":"left1","q":5},{"p":9,"t":"beside","o":"vleugel"},{"p":15,"t":"room","r":12},{"p":8,"t":"same","q":2},{"p":7,"t":"up1","q":3},{"p":14,"t":"left","q":9}],"globals":[{"t":"gon","o":"trap","k":1}],"liar":0,"weapons":[{"k":0,"c":37},{"k":4,"c":227},{"k":3,"c":63},{"k":5,"c":90}],"weapon":3,"silent":[2,12,13],"rating":2},{"N":16,"K":16,"room":[1,1,4,4,4,4,4,4,4,0,0,0,0,0,0,0,1,4,4,4,4,4,4,4,4,0,0,0,0,0,0,0,1,1,1,4,4,4,4,4,0,0,0,0,15,15,15,15,1,1,1,1,1,1,1,15,15,15,15,15,15,15,15,15,1,1,1,1,1,1,10,14,14,14,14,14,14,15,15,15,1,1,11,11,11,11,10,14,14,14,14,14,14,15,8,8,7,11,11,11,11,11,10,14,14,14,14,14,14,8,8,8,7,11,11,11,11,10,10,10,10,3,3,3,3,3,3,8,7,7,11,11,11,10,10,10,10,12,12,3,3,3,3,8,7,7,7,11,11,10,10,10,10,12,12,9,3,3,3,8,2,7,7,7,7,7,10,10,10,12,12,9,9,3,3,8,2,7,7,7,7,5,5,12,12,12,12,9,9,9,9,8,2,7,7,7,5,5,5,12,12,12,12,9,9,9,9,8,2,2,2,2,5,5,5,6,6,6,6,13,9,9,8,8,2,2,2,2,5,5,5,6,6,6,6,13,13,13,13,13,2,2,2,2,5,5,5,6,6,6,6,13,13,13,13,13],"types":[9,13,6,11,7,0,12,5,1,15,2,3,14,8,4,10],"obj":["hobbelpaard",null,"tapijt",null,null,"stoel","stoel",null,null,"kist","kist","plant","plant","bad","bad","plant","spiegel","harp","stoel",null,null,null,"vleugel","vleugel",null,"tapijt","kist","plant",null,null,null,null,"tapijt","kist","spiegel",null,null,null,null,"stoel",null,null,null,"plant",null,"bank","beeld",null,null,null,null,null,null,"tapijt","kist","bank","tapijt","tapijt","bank",null,"tapijt","bank","klok",null,null,null,null,"tapijt",null,null,"bank",null,"kast",null,"stoel",null,null,null,null,null,null,null,"tafel","stoel",null,null,null,null,"bed","plant",null,null,null,null,null,null,null,"stoel",null,null,"stoel","tafel",null,null,null,"bed",null,"plant","tapijt","stoel",null,"tafel","beeld",null,"stoel","eettafel","eettafel","tapijt",null,"haard","stoel","vat","vat","kist",null,null,null,"tafel",null,null,"plant","stoel",null,"plant",null,null,"plant","harnas",null,"kist",null,null,"vat","plant","stoel",null,"plant",null,null,"piano","tapijt","piano","haard","harnas",null,null,null,"kist","vat",null,null,null,"plant",null,"beeld",null,"haard","plant","plant",null,null,"klok",null,null,"vat","stoel",null,null,null,"plant",null,null,null,null,null,null,null,null,null,null,null,null,null,"bank",null,null,null,"tafel","klok",null,null,null,"beeld",null,null,"klok",null,"plant",null,"tapijt","tapijt","tapijt","stoel",null,null,null,"orgel","orgel","kerkbank",null,null,null,null,null,null,"kast","stoel",null,null,null,null,null,null,null,"kerkbank","stoel","klok","bank","kist",null,null,"kast","kast",null,"kast",null,null,"plant",null,"orgel","orgel",null,"stoel","kist","biljart","biljart"],"big":[{"k":"vleugel","c":22},{"k":"eettafel","c":115},{"k":"biljart","c":254}],"level":9,"seed":3,"sol":[180,94,75,252,169,154,129,99,32,6,223,199,24,117,226,61],"murderer":6,"cast":[8,0,7,3,15,1,12,13,6,10,14,11,2,5,4],"victim":"Meneer Goudsmit","clues":[{"p":1,"t":"right","q":12},{"p":5,"t":"below","q":13},{"p":6,"t":"row","k":8},{"p":11,"t":"empty","r":6},{"p":13,"t":"up1","q":6},{"p":15,"t":"down1","q":8},{"p":8,"t":"col","k":0},{"p":7,"t":"room","r":11},{"p":7,"t":"down1","q":1},{"p":2,"t":"room","r":14},{"p":8,"t":"down1","q":12},{"p":15,"t":"col","k":13},{"p":0,"t":"col","k":4},{"p":11,"t":"col","k":7},{"p":4,"t":"col","k":9},{"p":5,"t":"above","q":11},{"p":10,"t":"up1","q":14},{"p":10,"t":"beside","o":"plant"},{"p":13,"t":"col","k":5},{"p":5,"t":"same","q":4},{"p":6,"t":"left1","q":14},{"p":3,"t":"right1","q":2}],"globals":[{"t":"groom","r":11,"k":1}],"liar":0,"weapons":[{"k":0,"c":72},{"k":2,"c":237},{"k":5,"c":218},{"k":1,"c":146}],"weapon":3,"silent":[9,12,14],"rating":2},{"N":16,"K":15,"room":[5,5,5,5,5,5,5,9,9,9,9,7,7,14,14,14,2,5,5,5,5,5,5,6,6,9,9,7,7,7,14,14,2,5,5,5,5,5,6,6,6,9,9,7,7,7,7,14,2,5,5,5,5,5,6,6,6,9,9,7,7,7,7,14,2,2,5,5,5,6,6,6,6,9,9,8,8,7,7,14,2,2,5,0,6,6,6,6,6,9,9,9,8,7,14,14,2,2,2,0,6,6,6,6,9,9,9,1,8,8,14,14,2,2,2,0,0,0,11,1,1,1,1,1,1,8,14,14,2,2,2,0,0,0,11,1,1,1,1,1,1,8,8,8,2,2,0,0,0,0,11,11,11,1,1,1,1,8,4,4,2,0,0,0,0,0,11,11,11,11,13,13,13,13,4,4,2,2,0,0,0,0,11,11,11,11,13,13,13,13,4,4,2,2,2,10,12,12,12,11,11,11,13,13,13,13,3,3,2,2,2,10,10,12,12,12,11,11,13,13,13,3,3,3,10,10,10,10,10,12,12,12,12,12,13,3,3,3,3,3,10,10,10,10,10,12,12,12,12,12,3,3,3,3,3,3],"types":[11,13,9,3,1,15,6,10,8,7,2,4,12,14,0],"obj":["trap",null,null,null,"klok","klok",null,null,null,"vleugel","vleugel",null,"bank","tafel",null,null,"bad",null,"aquarium","aquarium",null,null,"trap",null,null,"harp",null,null,null,null,null,null,null,"plant","aquarium","trap","trap",null,null,null,"stoel","harp",null,null,null,null,null,null,null,null,null,null,"trap",null,null,null,null,null,"stoel",null,null,null,"beeld",null,"plant","plant",null,"aquarium","aquarium",null,null,"globe","bureau",null,"stoel","stoel","bank","beeld",null,null,"plant",null,null,null,null,null,"stoel",null,"bureau",null,"harp",null,null,null,null,"stoel","plant",null,null,"stoel",null,"kast",null,null,"tapijt","stoel",null,"hobbelpaard","biljart","biljart","tafel",null,null,null,null,"kist",null,"stoel",null,null,null,null,"spiegel","spiegel","hobbelpaard","stoel","tafel","tafel","kist","bad","bad",null,null,null,null,null,null,"kist",null,"hobbelpaard","spiegel",null,"stoel","bank","kist","kist",null,"vat","kist","stoel",null,null,null,null,"spiegel",null,null,null,"fornuis","fornuis",null,"kist",null,null,"vat",null,null,null,null,null,"beeld",null,null,"ezel",null,null,null,"plant","vat","kist",null,"kist","bed","kast",null,null,"bank",null,null,null,null,"tafel","plant",null,"tapijt",null,null,null,null,null,"bed",null,"bank",null,"harnas",null,null,null,"plant","kist",null,null,"piano",null,"orgel","kerkbank","kast","tapijt",null,"bank",null,null,null,null,null,null,null,null,"stoel","orgel","orgel","orgel",null,null,null,null,"klok",null,null,null,null,null,null,"piano",null,"orgel",null,"kerkbank",null,"kerkbank",null,"eettafel","eettafel",null,null,null],"big":[{"k":"eettafel","c":251},{"k":"biljart","c":108},{"k":"vleugel","c":9}],"level":9,"seed":4,"sol":[152,255,93,176,35,121,7,133,166,219,98,58,196,78,225,28],"murderer":8,"cast":[14,2,10,1,3,12,8,0,15,5,9,4,6,7,13],"victim":"Notaris Verbeek","clues":[{"p":0,"t":"col","k":8},{"p":6,"t":"empty","r":8},{"p":8,"t":"right1","q":7},{"p":10,"t":"same","q":3},{"p":12,"t":"down1","q":3},{"p":14,"t":"row","k":14},{"p":15,"t":"room","r":7},{"p":0,"t":"row","k":9},{"p":7,"t":"empty","r":14},{"p":3,"t":"room","r":2},{"p":13,"t":"beside","o":"beeld"},{"p":6,"t":"row","k":0},{"p":2,"t":"diag","q":13},{"p":4,"t":"up1","q":11},{"p":13,"t":"above","q":2},{"p":3,"t":"down1","q":8},{"p":12,"t":"room","r":12},{"p":9,"t":"right1","q":11},{"p":14,"t":"above","q":1},{"p":11,"t":"up1","q":13},{"p":10,"t":"right1","q":14},{"p":4,"t":"right1","q":10},{"p":9,"t":"on","o":"bank"}],"globals":[{"t":"gon","o":"stoel","k":1},{"t":"groom","r":5,"k":1}],"liar":0,"weapons":[{"k":2,"c":211},{"k":4,"c":1},{"k":5,"c":190},{"k":0,"c":169}],"weapon":3,"silent":[1,5],"rating":2},{"N":16,"K":16,"room":[14,14,14,8,8,8,8,0,0,0,13,13,13,13,13,13,14,14,14,8,8,8,8,0,0,2,2,5,5,13,13,13,14,14,14,8,8,8,8,0,2,2,2,2,5,5,5,5,14,14,14,14,0,0,0,0,0,2,2,2,5,5,10,10,14,9,9,9,0,0,12,12,12,12,2,15,15,15,10,10,14,9,9,9,7,7,7,12,12,12,2,15,15,15,10,10,9,9,9,9,7,7,7,12,12,12,15,15,15,10,10,10,6,9,9,9,7,7,7,7,12,12,15,15,15,10,10,10,6,6,6,9,9,7,7,7,12,12,1,1,1,1,10,10,6,6,6,11,11,11,7,7,3,3,1,1,1,1,10,10,6,6,11,11,11,11,7,4,3,3,1,1,1,1,10,10,6,6,11,11,11,11,4,4,3,3,3,1,1,1,1,10,6,6,11,11,11,4,4,4,3,3,3,3,1,1,1,1,6,6,6,11,11,4,4,4,4,3,3,3,3,1,1,1,6,6,6,11,4,4,4,4,4,4,3,3,3,1,1,1,6,11,11,11,4,4,4,4,3,3,3,3,3,3,3,3],"types":[2,1,5,13,9,10,3,8,11,14,12,6,4,7,0,15],"obj":["tafel",null,null,null,"stoel",null,"vat",null,null,null,"stoel","harp",null,null,"tapijt",null,null,null,null,null,null,null,"stoel","bank",null,"bank",null,"klok",null,"harp","vleugel","vleugel",null,null,"kast",null,"vat",null,null,null,"stoel",null,"plant",null,"tapijt",null,null,null,"tapijt",null,null,null,"tapijt",null,"stoel","bank",null,null,null,"beeld",null,"klok",null,null,null,null,null,"bank",null,null,"tapijt","bed",null,null,null,"aquarium","plant",null,"orgel",null,"stoel",null,null,null,"biljart","biljart",null,"kast",null,null,"tafel","aquarium",null,null,null,"orgel",null,null,null,null,null,"stoel",null,"plant",null,"bed","klok","trap","klok","kerkbank",null,null,"stoel",null,null,null,"klok",null,null,"kist",null,"plant",null,null,null,"orgel","kerkbank",null,null,"stoel","stoel",null,null,null,"bank",null,"stoel","plant",null,"fornuis",null,null,"kerkbank",null,null,null,"stoel",null,"stoel",null,null,null,null,null,null,"stoel","vat","plant",null,null,null,null,"kast",null,null,null,null,null,"kist",null,"plant",null,null,null,"plant","plant",null,"tafel","bureau",null,null,null,null,"kist",null,"hobbelpaard",null,null,null,"stoel",null,"plant",null,"plant","bureau",null,null,null,"bad","plant","kist",null,null,null,"tafel",null,null,null,null,null,null,null,"kast","kist","bad","kist","tapijt","hobbelpaard","tapijt",null,null,"plant","plant","vat","klok",null,"stoel",null,"plant","kist",null,null,"kist","kist",null,null,null,null,null,null,"stoel",null,null,null,"kist","kist","kist","bad",null,"kist","tapijt","tapijt",null,"spiegel",null,null],"big":[{"k":"biljart","c":84},{"k":"vleugel","c":30}],"level":9,"seed":5,"sol":[74,200,119,97,94,57,47,230,141,3,155,172,176,21,244,210],"murderer":5,"cast":[9,13,4,0,3,1,14,15,11,2,6,12,5,10,8],"victim":"Lady Marguerite","clues":[{"p":0,"t":"beside","o":"tafel"},{"p":2,"t":"on","o":"kist"},{"p":11,"t":"right","q":1},{"p":13,"t":"left1","q":7},{"p":14,"t":"left","q":1},{"p":15,"t":"up1","q":7},{"p":7,"t":"row","k":14},{"p":3,"t":"col","k":1},{"p":12,"t":"room","r":6},{"p":12,"t":"up1","q":1},{"p":8,"t":"down1","q":2},{"p":7,"t":"col","k":6},{"p":6,"t":"up1","q":5},{"p":14,"t":"below","q":15},{"p":15,"t":"col","k":2},{"p":11,"t":"beside","o":"vat"},{"p":13,"t":"up1","q":6},{"p":5,"t":"wroom","wi":3},{"p":6,"t":"col","k":15},{"p":10,"t":"col","k":11},{"p":14,"t":"right1","q":9},{"p":11,"t":"up1","q":12},{"p":4,"t":"empty","r":15},{"p":2,"t":"down1","q":3}],"globals":[{"t":"groom","r":9,"k":1},{"t":"groom","r":4,"k":2}],"liar":0,"weapons":[{"k":3,"c":56},{"k":2,"c":36},{"k":0,"c":198},{"k":4,"c":90}],"weapon":3,"silent":[1,9],"rating":2},{"N":16,"K":15,"room":[3,3,3,3,3,3,3,3,6,6,6,9,9,9,12,12,2,3,3,3,3,3,3,3,6,6,6,6,9,9,12,12,2,7,7,7,3,3,3,10,10,6,6,6,11,9,12,12,2,2,7,7,7,3,10,10,10,6,6,11,11,11,12,12,2,2,7,7,7,7,10,10,10,6,11,11,11,11,4,4,2,2,2,7,7,7,10,10,10,11,11,11,11,11,4,4,8,2,2,7,7,0,10,10,10,11,11,4,4,4,4,4,8,2,2,7,7,0,0,0,10,4,4,4,4,4,4,4,8,2,2,2,0,0,0,0,0,5,5,5,5,13,13,13,8,2,2,2,0,0,0,0,0,5,5,5,5,13,13,13,8,8,8,8,1,1,1,0,0,14,5,5,5,13,13,13,8,8,8,8,1,1,1,14,14,14,5,5,5,13,13,13,8,8,8,8,1,1,1,14,14,14,14,5,5,13,13,13,8,8,8,1,1,1,1,14,14,14,14,5,5,13,13,13,8,8,1,1,1,1,1,14,14,14,14,5,5,13,13,13,8,8,1,1,1,1,1,14,14,14,14,14,5,5,13,13],"types":[8,0,10,4,6,14,5,15,7,1,13,2,9,3,12],"obj":["stoel",null,"kast",null,"stoel",null,null,"kast","stoel",null,"beeld",null,"vat","fornuis",null,null,null,null,null,null,"kast","kast","stoel","plant","stoel",null,null,"bank",null,null,null,"kist",null,"klok",null,null,null,"bed",null,null,"tapijt","plant",null,"stoel",null,null,"kist","plant",null,"tapijt","trap","trap",null,"bed","spiegel",null,null,null,"plant","bank",null,"piano",null,null,null,null,"aquarium","trap",null,null,"hobbelpaard","kist",null,"plant","haard","piano",null,"haard",null,null,"bank","tapijt","tapijt",null,"plant",null,null,null,null,null,null,"tapijt","haard","plant",null,"kast","tapijt",null,null,null,"aquarium","klok","hobbelpaard",null,null,"bank",null,null,"kast","bureau",null,null,"tapijt",null,null,"klok",null,null,"klok",null,null,null,"bureau",null,null,null,"tapijt",null,null,null,"klok",null,"bank","biljart","biljart",null,null,"ezel",null,null,null,"klok",null,null,null,null,"tapijt",null,"bank",null,null,null,"klok",null,"harnas","ezel","harnas",null,null,null,null,"harp",null,"tapijt",null,null,null,null,null,null,null,"beeld",null,"stoel","eettafel","eettafel","stoel",null,"vleugel","vleugel","kast","kast","tapijt",null,null,null,"beeld",null,"bank",null,null,"plant",null,null,null,"stoel","kast",null,null,"kerkbank",null,null,null,null,"harnas","stoel",null,null,"harp",null,"stoel",null,"kast",null,null,"plant",null,"plant",null,"bank","harnas",null,null,null,"stoel","tapijt","stoel",null,null,"tafel","tafel",null,"kerkbank",null,null,"harnas","bank",null,"stoel",null,"stoel","harp",null,"tapijt",null,"kast",null,null,"orgel","kerkbank",null,null,null,"harnas","tafel","stoel"],"big":[{"k":"biljart","c":133},{"k":"vleugel","c":178},{"k":"eettafel","c":174}],"level":9,"seed":6,"sol":[239,9,86,199,160,60,36,99,78,157,117,251,138,177,24,210],"murderer":9,"cast":[1,13,8,4,5,14,3,9,6,12,11,15,10,0,7],"victim":"Oom Ferdinand","clues":[{"p":0,"t":"row","k":14},{"p":5,"t":"beside","o":"piano"},{"p":9,"t":"right1","q":5},{"p":2,"t":"beside","o":"hobbelpaard"},{"p":4,"t":"edge"},{"p":10,"t":"right1","q":6},{"p":4,"t":"down1","q":9},{"p":7,"t":"beside","o":"aquarium"},{"p":9,"t":"left1","q":8},{"p":8,"t":"row","k":4},{"p":12,"t":"right","q":1},{"p":14,"t":"diag","q":1},{"p":1,"t":"beside","o":"beeld"},{"p":10,"t":"below","q":6},{"p":12,"t":"up1","q":9},{"p":15,"t":"col","k":2},{"p":11,"t":"left1","q":5},{"p":3,"t":"on","o":"kerkbank"},{"p":11,"t":"diff","q":12}],"globals":[{"t":"groom","r":0,"k":1}],"liar":0,"weapons":[{"k":0,"c":173},{"k":3,"c":89},{"k":2,"c":85},{"k":1,"c":12}],"weapon":0,"silent":[6,13],"rating":2},{"N":16,"K":16,"room":[9,4,4,4,4,4,4,4,4,10,0,0,0,0,0,0,9,2,2,4,4,4,4,4,4,10,10,0,0,0,0,0,9,2,2,2,4,4,4,4,10,10,10,10,0,0,0,0,9,9,9,2,4,4,4,4,10,10,10,10,10,0,0,0,9,9,9,2,2,2,2,4,10,10,10,10,10,0,0,0,9,9,9,2,2,2,2,10,10,10,10,5,5,5,5,5,9,9,9,2,2,2,2,5,5,5,5,5,5,5,7,5,9,9,9,2,2,2,2,5,5,5,5,7,7,7,7,5,12,9,9,3,3,3,3,5,5,5,7,7,7,7,7,7,12,9,9,3,3,3,3,5,5,5,8,7,7,7,7,7,12,12,1,1,1,1,3,3,3,3,8,7,7,7,7,7,12,12,1,1,1,1,1,6,6,8,8,8,8,7,7,7,12,12,14,11,11,11,6,6,6,8,8,8,8,8,8,7,12,14,14,11,11,11,6,6,6,13,8,8,8,8,8,7,14,14,15,15,15,11,6,13,13,13,13,8,8,8,8,8,14,14,15,15,15,15,6,13,13,13,13,8,8,8,8,8],"types":[8,6,14,4,15,12,7,2,10,9,13,11,0,3,1,5],"obj":[null,"aquarium","plant",null,"trap",null,"aquarium",null,null,null,"stoel",null,null,null,"stoel","bank",null,"harnas",null,null,"aquarium","trap","plant","klok",null,null,null,"klok",null,"stoel","biljart","biljart","tapijt","harnas",null,null,null,null,null,"plant",null,null,"hobbelpaard","hobbelpaard",null,"stoel","kist","klok","tapijt",null,"bad","harnas",null,"aquarium",null,null,"spiegel","hobbelpaard","kist",null,null,"klok","bank",null,"bad",null,null,"ezel","ezel","harnas","harnas",null,"spiegel",null,"spiegel","kist",null,null,null,"bank",null,null,"bad",null,null,null,null,null,"spiegel","kist","hobbelpaard",null,null,"orgel",null,"kerkbank","tapijt",null,null,"ezel",null,"beeld","beeld",null,null,"plant",null,null,null,null,"piano",null,null,null,"tapijt",null,"bank","harnas",null,null,"plant","orgel",null,null,"haard",null,"stoel",null,null,"plant",null,"stoel",null,null,null,null,null,null,"tapijt",null,null,null,"tapijt",null,"kast",null,"plant",null,null,null,"stoel",null,null,null,null,null,"piano","stoel",null,"stoel",null,null,"tapijt",null,null,null,null,null,null,null,"klok","plant","haard","stoel","haard",null,null,"kast","globe","tapijt",null,null,"tapijt","tapijt",null,null,"plant","klok","tapijt",null,"stoel",null,null,null,null,null,"vat","vat","vleugel","vleugel",null,"plant",null,"plant","tapijt",null,"tapijt",null,"kast",null,null,null,"stoel",null,"harp",null,"stoel",null,null,"tapijt",null,null,"bank","piano","plant","fornuis","beeld","bank","beeld",null,null,"stoel","stoel","eettafel","eettafel",null,"bank",null,"bank",null,null,null,"bank",null,null,"tafel","stoel","stoel",null,"plant",null,null,null,null,null,"tapijt"],"big":[{"k":"biljart","c":30},{"k":"vleugel","c":198},{"k":"eettafel","c":233}],"level":9,"seed":7,"sol":[125,108,11,164,26,240,193,181,211,153,142,232,38,95,66,55],"murderer":10,"cast":[6,9,14,12,4,2,7,10,3,15,8,13,0,11,1],"victim":"Lady Marguerite","clues":[{"p":0,"t":"beside","o":"haard"},{"p":3,"t":"right1","q":8},{"p":7,"t":"diag","q":3},{"p":10,"t":"left1","q":13},{"p":11,"t":"empty","r":15},{"p":14,"t":"room","r":9},{"p":6,"t":"left1","q":14},{"p":2,"t":"empty","r":8},{"p":13,"t":"up1","q":1},{"p":9,"t":"col","k":9},{"p":12,"t":"up1","q":15},{"p":0,"t":"col","k":13},{"p":2,"t":"beside","o":"klok"},{"p":5,"t":"wroom","wi":2},{"p":12,"t":"right1","q":7},{"p":5,"t":"left1","q":6},{"p":15,"t":"right1","q":12},{"p":7,"t":"col","k":5},{"p":4,"t":"room","r":10},{"p":6,"t":"down1","q":7},{"p":15,"t":"notroom","r":5},{"p":9,"t":"up1","q":3}],"globals":[{"t":"groom","r":5,"k":3}],"liar":0,"weapons":[{"k":1,"c":140},{"k":4,"c":249},{"k":5,"c":209},{"k":0,"c":66}],"weapon":0,"silent":[1,8],"rating":2},{"N":16,"K":15,"room":[12,12,1,1,1,11,11,11,11,11,8,8,8,8,8,8,12,12,1,1,1,11,11,11,11,11,8,8,8,8,8,8,12,12,1,1,1,11,11,11,11,0,0,0,0,8,8,8,12,12,1,1,1,11,11,11,11,0,0,0,0,8,8,9,12,12,12,1,1,1,1,1,1,0,0,0,0,8,8,9,12,12,12,1,4,4,4,4,4,0,0,0,0,9,9,9,12,12,12,4,4,5,5,5,4,0,0,0,0,9,9,9,7,7,7,4,4,5,5,5,9,9,9,9,9,9,3,9,7,4,4,4,4,5,5,5,9,9,9,9,3,3,3,3,7,4,4,4,4,5,5,5,5,5,9,3,3,3,3,3,7,7,4,4,4,5,5,5,13,13,13,3,3,3,3,3,7,7,7,14,5,5,5,13,13,13,3,3,2,2,3,3,7,7,7,14,14,14,13,13,13,13,10,2,2,2,2,2,6,6,7,13,13,13,13,13,13,13,10,10,2,2,2,2,6,6,6,10,10,10,13,13,10,10,10,10,2,2,2,2,6,6,6,10,10,10,10,10,10,10,10,10,2,2,2,2],"types":[2,10,9,15,3,1,12,8,0,5,7,6,4,11,14],"obj":["kast",null,null,"klok","klok","kast",null,null,null,null,"kast",null,null,"klok",null,"kast",null,"bed",null,null,null,null,"stoel",null,"bureau",null,null,null,"tapijt",null,"kast",null,"plant",null,null,null,"bank","bureau","kast","kast",null,"piano","haard","stoel",null,null,null,null,null,null,"klok",null,null,null,"bureau","bureau",null,"haard",null,null,null,"stoel",null,null,null,null,null,null,"tapijt",null,null,null,"bank",null,"plant","piano","bank",null,"tafel","stoel",null,null,null,null,null,null,"tafel",null,null,null,null,null,"tapijt","plant",null,null,null,null,"kast","tafel",null,"stoel",null,null,null,"bank","haard","plant","bank",null,"bank","stoel","bank","biljart","biljart","stoel",null,"fornuis","plant","plant",null,"stoel",null,"beeld","bank",null,null,null,null,"klok",null,null,null,"fornuis",null,null,null,null,null,null,null,"aquarium",null,"plant",null,"eettafel","eettafel",null,"plant",null,null,null,null,"stoel","beeld",null,"trap","trap","klok",null,null,null,"klok","stoel","klok","fornuis","tafel",null,null,null,"stoel","trap",null,null,"plant",null,null,null,null,"harnas","fornuis",null,null,"vat","vat","vat",null,null,null,"tapijt",null,"aquarium","bank","bank","bank","bank","harnas",null,null,"kist","vat",null,"stoel",null,null,null,null,null,null,null,null,"stoel","vat",null,"stoel",null,null,null,null,null,null,null,"plant",null,null,"plant","plant",null,null,null,"stoel",null,"tapijt",null,"stoel",null,null,"kist","kist","kist","kerkbank",null,null,null,null,null,"tapijt","vleugel","vleugel",null,"stoel",null,"bad",null,null,null],"big":[{"k":"eettafel","c":145},{"k":"biljart","c":113},{"k":"vleugel","c":247}],"level":9,"seed":8,"sol":[127,100,163,157,232,53,6,71,251,44,217,80,138,18,193,190],"murderer":12,"cast":[1,14,6,15,3,12,7,13,5,10,0,4,9,8,2],"victim":"Notaris Verbeek","clues":[{"p":0,"t":"edge"},{"p":1,"t":"right1","q":2},{"p":3,"t":"beside","o":"klok"},{"p":4,"t":"col","k":8},{"p":9,"t":"right1","q":8},{"p":13,"t":"up1","q":9},{"p":2,"t":"right1","q":13},{"p":0,"t":"row","k":7},{"p":8,"t":"empty","r":2},{"p":5,"t":"room","r":11},{"p":6,"t":"row","k":0},{"p":5,"t":"down1","q":9},{"p":12,"t":"beside","o":"beeld"},{"p":2,"t":"row","k":10},{"p":6,"t":"right1","q":5},{"p":15,"t":"empty","r":6},{"p":11,"t":"left1","q":14},{"p":10,"t":"room","r":13},{"p":1,"t":"beside","o":"tafel"},{"p":15,"t":"below","q":11},{"p":13,"t":"same","q":7}],"globals":[],"liar":0,"weapons":[{"k":4,"c":146},{"k":5,"c":123},{"k":0,"c":14},{"k":3,"c":155}],"weapon":1,"silent":[7,14],"rating":2}];
+function generate(levelIdx,seed,hard){if(LEVELS[levelIdx]&&LEVELS[levelIdx].fixed)return RZ[seed-1]?JSON.parse(JSON.stringify(RZ[seed-1])):null;if(hard)return generateHard(levelIdx,seed);const CAP=levelIdx>=3?12:levelIdx===2?20:60;const LIAR=!!LEVELS[levelIdx].liar;
+ const lv=LEVELS[levelIdx],r=rngOf(seed*7919+levelIdx*104729+13);if(lv.fast)return generateFast(lv,levelIdx,seed,r);
  for(let house=0;house<60;house++){
   const H=buildHouse(r,lv);if(!H)continue;
   const S=placeSolution(r,H);if(!S)continue;
@@ -785,6 +864,10 @@ function cluePartsID(P,cl){
   case'above':return ['Saya berdiri lebih ke atas daripada ',ps(cl.q),'.'];
   case'below':return ['Saya berdiri lebih ke bawah daripada ',ps(cl.q),'.'];
   case'diag':return ['Saya berdiri serong bersebelahan dengan ',ps(cl.q),'.'];
+  case'up1':return ['Saya berdiri tepat satu baris di atas ',ps(cl.q),'.'];
+  case'down1':return ['Saya berdiri tepat satu baris di bawah ',ps(cl.q),'.'];
+  case'left1':return ['Saya berdiri tepat satu kolom di sebelah kiri ',ps(cl.q),'.'];
+  case'right1':return ['Saya berdiri tepat satu kolom di sebelah kanan ',ps(cl.q),'.'];
   case'alone':return ['Saya sendirian di ruangan saya.'];
   case'empty':return ['Tidak ada siapa pun di ',rm(cl.r),'.'];
   case'wroom':return ['Saya berada di ruangan yang sama dengan ',{weapon:cl.wi,t:WEAP[P.weapons[cl.wi].k].id},'.'];
@@ -811,6 +894,10 @@ function clueParts(P,cl,lg){if(lg==='id')return cluePartsID(P,cl);
   case'above':return ['Ik stond ergens boven ',ps(cl.q),'.'];
   case'below':return ['Ik stond ergens onder ',ps(cl.q),'.'];
   case'diag':return ['Ik stond schuin naast ',ps(cl.q),'.'];
+  case'up1':return ['Ik stond precies één rij boven ',ps(cl.q),'.'];
+  case'down1':return ['Ik stond precies één rij onder ',ps(cl.q),'.'];
+  case'left1':return ['Ik stond precies één kolom links van ',ps(cl.q),'.'];
+  case'right1':return ['Ik stond precies één kolom rechts van ',ps(cl.q),'.'];
   case'alone':return ['Ik was helemaal alleen in mijn kamer.'];
   case'empty':return ['Er was niemand in ',rm(cl.r),'.'];
   case'wroom':return ['Ik was in dezelfde kamer als ',{weapon:cl.wi,t:WEAP[P.weapons[cl.wi].k].n},'.'];
@@ -818,10 +905,21 @@ function clueParts(P,cl,lg){if(lg==='id')return cluePartsID(P,cl);
  }
  return [''];
 }
+/* algemene aanwijzingen (gelden voor de hele zaak, tellen alleen verdachten) */
+function globalParts(P,g,lg){const k=g.k,NW=['geen','één','twee','drie','vier','vijf','zes','zeven','acht','negen','tien','elf','twaalf','dertien','veertien','vijftien'],IW=['nol','satu','dua','tiga','empat','lima','enam','tujuh','delapan','sembilan','sepuluh','sebelas','dua belas','tiga belas','empat belas','lima belas'];
+ if(lg==='id'||lg==='ix'||lg==='bjn'){const X=lg==='ix';
+  if(g.t==='gon'){const O=OBJ[g.o];return ['Tepat satu tersangka '+(O.iv||'berada')+' '+(O.ion||'di atas '),{obj:g.o,t:X&&O.ix?O.ix:O.id},'.']}
+  if(g.t==='groom')return ['Tepat '+IW[k]+' tersangka berada di ',{room:g.r,t:roomName(P,g.r,X?'ix':'id')},'.'];
+  if(g.t==='gedge')return [k?'Tepat '+IW[k]+' tersangka berdiri di dekat dinding luar.':'Tidak ada tersangka yang berdiri di dekat dinding luar.'];
+  return ['']}
+ if(g.t==='gon'){const O=OBJ[g.o];return ['Precies één verdachte '+O.on.replace(/((?:op|in) een ).*$/,'$1'),{obj:g.o,t:O.l},'.']}
+ if(g.t==='groom')return ['Er '+(k===1?'was':'waren')+' precies '+NW[k]+' '+(k===1?'verdachte':'verdachten')+' ','in ',{room:g.r,t:'de '+roomName(P,g.r)},'.'];
+ if(g.t==='gedge')return [k?'Precies '+NW[k]+' '+(k===1?'verdachte stond':'verdachten stonden')+' tegen een buitenmuur.':'Geen enkele verdachte stond tegen een buitenmuur.'];
+ return ['']}
 function clueOK(P,cl,pos){ // controle tegen huidige plaatsing (alleen als nodig)
  return true;
 }
-if(typeof module!=='undefined')module.exports={generate,countSolutions,countAny,propagate,ctxOf,baseDomains,clueParts,personName,roomName,truthOf,hyp,liarLogical,LEVELS,OBJ,ROOMS,CAST,COLS,WEAP};
+if(typeof module!=='undefined')module.exports={globalParts,generateFast,HARD,generate,countSolutions,countAny,propagate,ctxOf,baseDomains,clueParts,personName,roomName,truthOf,hyp,liarLogical,LEVELS,OBJ,ROOMS,CAST,COLS,WEAP};
 
 </script>
 <script>
@@ -1022,7 +1120,7 @@ nl:{
  hxNoRow:n=>`dan kan niemand meer in rij ${n} staan.`,
  hxNoCol:c=>`dan kan niemand meer in kolom ${c} staan.`,
  hxClash:(q,o,w)=>`dan moet ${q} in ${o} staan, en dat botst met ${w}.`,
- hxMurder:'dan klopt de moordregel niet meer (de moordenaar is de enige die alleen met het slachtoffer in een kamer was).',
+ hxGlob:'dan klopt een van de algemene aanwijzingen niet meer.',hxMurder:'dan klopt de moordregel niet meer (de moordenaar is de enige die alleen met het slachtoffer in een kamer was).',
  hxHard:(w,c)=>`Stel dat ${w} in ${c} staat: dan loopt de puzzel na een paar stappen vast. Probeer het maar.`,
  hxEnd:w=>`Er blijft één vak over: ${w}.`,
  hxNext:n=>`Zet ${n} daar zelf neer, of vraag nog een hint.`,
@@ -1037,7 +1135,7 @@ nl:{
  codeT:c=>'Zaakcode '+c,codeP:'Stuur deze code door, dan speelt de ander precies dezelfde zaak',copy:'Kopieer',copied:'Gekopieerd',
  clrT:'Opnieuw beginnen',clrP:'Maakt het bord leeg, de tijd loopt door',clr:'Leegmaken',sure:'Zeker weten?',cleared:'Het bord is leeg. Begin opnieuw.',close:'Sluiten',
  codeIn:'Zaakcode invoeren',codeInP:'Heeft iemand je een zaakcode gestuurd? Vul hem hier in en je krijgt precies dezelfde zaak.',codePh:'bijvoorbeeld 3-48213',
- codeErr:'Die code ken ik niet. Een code is een niveau van 1 tot 4, een streepje en een getal.',cancel:'Annuleren',open:'Openen',
+ codeErr:'Die code ken ik niet. Een code is een niveau van 1 tot 10, een streepje en een getal, bijvoorbeeld 3-48213. Een zware zaak begint met een Z, zoals Z3-48213.',cancel:'Annuleren',open:'Openen',
  dosT:'Mijn dossier',rank:'Jouw rang',dosLine:(n,s,nx)=>`${n} ${n===1?'zaak':'zaken'} opgelost · ${s} sterren${nx?` · nog ${nx[0]-n} tot ${nx[1]}`:''}`,
  solvedC:n=>`${n} opgelost`,fastest:t=>'snelst '+t,storiesR:'Verhaalzaken',ofN:(a,b)=>`${a} van ${b}`,dosNote:'Je voortgang wordt alleen in deze browser bewaard.',
  ranks:['Aspirant','Rechercheur','Inspecteur','Hoofdinspecteur','Commissaris','Meesterdetective'],
@@ -1098,7 +1196,7 @@ id:{
  hxNoRow:n=>`maka tidak ada yang bisa berada di baris ${n}.`,
  hxNoCol:c=>`maka tidak ada yang bisa berada di kolom ${c}.`,
  hxClash:(q,o,w)=>`maka ${q} harus berada di ${o}, dan itu bertabrakan dengan ${w}.`,
- hxMurder:'maka aturan pembunuh tidak berlaku lagi (pembunuhnya adalah satu-satunya orang yang berduaan dengan korban di sebuah ruangan).',
+ hxGlob:'maka salah satu petunjuk umum tidak cocok lagi.',hxMurder:'maka aturan pembunuh tidak berlaku lagi (pembunuhnya adalah satu-satunya orang yang berduaan dengan korban di sebuah ruangan).',
  hxHard:(w,c)=>`Misalkan ${w} berada di ${c}: setelah beberapa langkah teka-tekinya buntu. Silakan dicoba.`,
  hxEnd:w=>`Tinggal satu kotak: ${w}.`,
  hxNext:n=>`Tempatkan ${n} di sana sendiri, atau minta petunjuk lagi.`,
@@ -1113,7 +1211,7 @@ id:{
  codeT:c=>'Kode kasus '+c,codeP:'Kirim kode ini, maka orang lain memainkan kasus yang persis sama',copy:'Salin',copied:'Tersalin',
  clrT:'Mulai ulang',clrP:'Mengosongkan papan, waktu tetap berjalan',clr:'Kosongkan',sure:'Yakin?',cleared:'Papan sudah kosong. Mulai lagi.',close:'Tutup',
  codeIn:'Masukkan kode kasus',codeInP:'Ada yang mengirimi Anda kode kasus? Masukkan di sini dan Anda mendapat kasus yang persis sama.',codePh:'misalnya 3-48213',
- codeErr:'Kode itu tidak dikenal. Kode terdiri dari tingkat 1 sampai 4, tanda hubung, lalu sebuah angka.',cancel:'Batal',open:'Buka',
+ codeErr:'Kode itu tidak dikenal. Kode terdiri dari tingkat 1 sampai 10, tanda hubung, lalu sebuah angka, misalnya 3-48213. Kasus berat diawali huruf Z, misalnya Z3-48213.',cancel:'Batal',open:'Buka',
  dosT:'Berkas saya',rank:'Pangkat Anda',dosLine:(n,s,nx)=>`${n} kasus terpecahkan · ${s} bintang${nx?` · ${nx[0]-n} lagi menuju ${nx[1]}`:''}`,
  solvedC:n=>`${n} terpecahkan`,fastest:t=>'tercepat '+t,storiesR:'Kasus bercerita',ofN:(a,b)=>`${a} dari ${b}`,dosNote:'Kemajuan Anda hanya disimpan di browser ini.',
  ranks:['Calon Detektif','Reserse','Inspektur','Kepala Inspektur','Komisaris','Detektif Ulung'],
@@ -1249,8 +1347,10 @@ Object.assign(TX.id,{
  modeAuto:'Otomatis',modeLight:'Terang',modeDark:'Gelap',modeT:'Tampilan',modeP:'Terang, gelap, atau mengikuti perangkat',
  voiceOn:'Bacakan nyala',voiceOff:'Bacakan mati',noVoice:'Perangkat Anda tidak punya suara untuk bahasa ini. Anda bisa memasangnya di pengaturan teks-ke-ucapan.'
 });
-TX.nl.levels=['Makkelijk','Gemiddeld','Moeilijk','Meesterdetective','Leugenaar','Weekzaak'];
-TX.id.levels=['Mudah','Sedang','Sulit','Detektif Ulung','Pembohong','Kasus Mingguan'];
+TX.nl.levels=['Zeer makkelijk','Makkelijk','Gemiddeld','Moeilijk','Leugenaar','Weekzaak','Meesterdetective','Grootmeester','Groot raster','Reuzenzaak'];
+TX.id.levels=['Sangat mudah','Mudah','Sedang','Sulit','Pembohong','Kasus Mingguan','Detektif Ulung','Detektif Agung','Denah besar','Kasus raksasa'];
+Object.assign(TX.nl,{hardT:'Zware zaken',hardP:'Elk niveau één maat groter, met meer verdachten, kamers en wapens. Sommige verdachten zwijgen en de aanwijzingen zijn lastiger. Geldt ook voor de verhaalzaken, de zaak van de dag en de weekzaak.',hardS:'zwaar',silent:'Zegt geen woord.',globT:'Algemene aanwijzingen',xlOnly:'voor laptop of pc',giantT:'Reuzenzaken',giantP:'Acht vaste zaken van 16×16 met 15 verdachten. Alleen op een groot scherm.',giantN:n=>'Reuzenzaak '+n,giantTap:'Kies een van de acht reuzenzaken',rulesHard:'<p><b>Hogere niveaus en zware zaken.</b> Soms zegt een verdachte niets: die vind je via de anderen. “Precies één rij boven” betekent: in de rij er direct boven, in welke kolom dan ook. Algemene aanwijzingen gelden voor de hele zaak en tellen alleen de verdachten, niet het slachtoffer.</p>'});
+Object.assign(TX.id,{hardT:'Kasus berat',hardP:'Setiap tingkat satu ukuran lebih besar, dengan lebih banyak tersangka, ruangan, dan senjata. Beberapa tersangka diam saja dan petunjuknya lebih sulit. Berlaku juga untuk kasus cerita, kasus hari ini, dan kasus mingguan.',hardS:'berat',silent:'Tidak mau berkata apa pun.',globT:'Petunjuk umum',xlOnly:'untuk laptop atau PC',giantT:'Kasus raksasa',giantP:'Delapan kasus tetap berukuran 16×16 dengan 15 tersangka. Hanya untuk layar besar.',giantN:n=>'Kasus Raksasa '+n,giantTap:'Pilih salah satu dari delapan kasus raksasa',rulesHard:'<p><b>Tingkat tinggi dan kasus berat.</b> Kadang ada tersangka yang tidak berkata apa pun: posisinya Anda temukan lewat orang lain. “Tepat satu baris di atas” berarti di baris persis di atasnya, di kolom mana pun. Petunjuk umum berlaku untuk seluruh kasus dan hanya menghitung tersangka, bukan korban.</p>'});
 Object.assign(TX.nl,{
  weekly:'Zaak van de week',weekSub:n=>`Week ${n} · 8×8 · 7 verdachten · een verhaal in drie hoofdstukken`,weekGo:'Openen',
  liarCard:'De dader liegt: al zijn verklaringen zijn onwaar.',
@@ -1437,10 +1537,10 @@ const sndIcon=()=>S.snd?'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke
 
 /* ---------- generator in een worker ---------- */
 let W=null;
-function gen(l,s){return new Promise(res=>{
- const sync=()=>setTimeout(()=>res(generate(l,s)),40);
- try{if(!W){const src=$('#eng').textContent+'\nonmessage=function(e){postMessage(generate(e.data.l,e.data.s))};';W=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})))}
-  W.onmessage=e=>res(e.data);W.onerror=e=>{e.preventDefault&&e.preventDefault();W=null;sync()};W.postMessage({l,s});
+function gen(l,s,h){return new Promise(res=>{
+ const sync=()=>setTimeout(()=>res(generate(l,s,h)),40);
+ try{if(!W){const src=$('#eng').textContent+'\nonmessage=function(e){postMessage(generate(e.data.l,e.data.s,e.data.h))};';W=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})))}
+  W.onmessage=e=>res(e.data);W.onerror=e=>{e.preventDefault&&e.preventDefault();W=null;sync()};W.postMessage({l,s,h});
  }catch(e){W=null;sync()}
 })}
 
@@ -1451,11 +1551,18 @@ $('#ov').addEventListener('click',e=>{if(e.target.id==='ov'&&!$('#dlg').dataset.
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden&&!$('#dlg').dataset.lock)closeM()});
 const loading=(on,sub)=>{$('#loading').hidden=!on;if(sub)$('#loadSub').textContent=sub};
 
-function rulesHtml(){return `<h2>${t('rulesB')}</h2>${t('rules')}${BOTH()?`<hr style="border:0;border-top:1px solid var(--line);width:100%"><h2 style="font-size:26px;color:var(--acc)">${TX.id.rulesB}</h2><div style="color:var(--acc)">${TX.id.rules}</div>`:''}<div class="acts"><button class="btn pri" data-x>${t('understood')}</button></div>`}
+function rulesHtml(){return `<h2>${t('rulesB')}</h2>${t('rules')}${t('rulesHard')}${BOTH()?`<hr style="border:0;border-top:1px solid var(--line);width:100%"><h2 style="font-size:26px;color:var(--acc)">${TX.id.rulesB}</h2><div style="color:var(--acc)">${TX.id.rules}</div>`:''}<div class="acts"><button class="btn pri" data-x>${t('understood')}</button></div>`}
 const bindClose=d=>d.querySelectorAll('[data-x]').forEach(b=>b.onclick=closeM);
 
 /* ---------- startscherm ---------- */
-function levelDone(l){return Object.keys(S.done).filter(k=>k.startsWith((l+1)+'-')).length}
+function levelDone(l){return Object.keys(S.done).filter(k=>k.replace(/^Z/,'').startsWith((l+1)+'-')).length}
+const SD=k=>{const a=S.done[k],b=S.done['Z'+k];return a&&b?(b.st>=a.st?b:a):a||b};
+const WIDE=()=>matchMedia('(min-width:1000px)').matches;
+const lvOrder=()=>[0,1,2,3,6,7,4].concat(WIDE()?[8,9]:[]);
+const lvN=l=>S.hard&&HARD[l]?HARD[l].n:LEVELS[l].n;
+function hardRowHtml(){return `<div><b>${t('hardT')}</b>${sec(TX.id.hardT)}<div class="meta">${t('hardP')}</div></div><button class="btn" id="bHard" aria-pressed="${!!S.hard}">${S.hard?t('on'):t('off')}</button>`}
+document.addEventListener('click',e=>{if(e.target.closest('#bHard')){S.hard=S.hard?0:1;save();renderHome();const b=$('#bHard');if(b)b.focus()}});
+function pickGiant(){modal(`<h2>${t('giantT')}</h2><p>${t('giantP')}${sec(TX.id.giantP)}</p><div class="plist">${[1,2,3,4,5,6,7,8].map(i=>{const dn=SD('10-'+i);return `<button data-gz="${i}"><span><b>${t('giantN',i)}</b><small>16×16 · ${t('suspectsN',15)}</small></span>${dn?`<span class="stars">${starStr(dn.st)}</span>`:''}</button>`}).join('')}</div><div class="acts"><button class="btn" data-x>${t('close')}</button></div>`,d=>{bindClose(d);d.querySelectorAll('[data-gz]').forEach(b=>b.onclick=()=>{closeM();startCase(9,+b.dataset.gz)})})}
 function miniMap(l){const N=LEVELS[l].n;let room=null,i=0;while(!room&&i<50){room=makeLayout(rngOf(l*977+i*31+5),N,LEVELS[l].k[1]);i++}
  const fl=Object.keys(FLOORC);return `<div class="mini" style="grid-template-columns:repeat(${N},1fr)">${room.map((r,c)=>{const y=c/N|0,x=c%N;const b=(d,cond)=>cond?`border-${d}:2px solid #2a1a14;`:'';return `<i style="background:${FLOORC[fl[(r*5+l)%fl.length]]};${b('top',y&&room[c-N]!==r)}${b('left',x&&room[c-1]!==r)}"></i>`}).join('')}</div>`}
 /* ---------- zaak van de dag: zelf niveau kiezen, reeks-redder, delen, inhalen ---------- */
@@ -1497,7 +1604,7 @@ function dailySolved(){const m=G.meta,T=today();if((m.date||T)!==T)return;const 
  else if(g===2&&S.daily.streak>0&&saverFree(yesterday())){S.daily.streak++;S.daily.frz=wkOf(yesterday());saved=true}
  else S.daily.streak=1;
  S.daily.last=T;if(saved)setTimeout(()=>toast(esc(t('dSaved'))),900)}
-function dayStars(D){return DLV.map(l=>S.done[(l+1)+'-'+D]?[l,S.done[(l+1)+'-'+D].st]:null).filter(Boolean)}
+function dayStars(D){return DLV.map(l=>SD((l+1)+'-'+D)?[l,SD((l+1)+'-'+D).st]:null).filter(Boolean)}
 Object.assign(TX.nl,{
  xmasT:'Kerstzaak',xmasSub:'Kies je niveau · een verhaal in drie hoofdstukken · tot en met 6 januari',xmasGo:'Openen',
  xmasPick:'Kerstzaak: kies je niveau',xmasPickP:'Op elk niveau speel je hetzelfde kerstverhaal met een eigen puzzel. Iedereen krijgt dezelfde zaken.',xmasNext:'Volgend kerstniveau',
@@ -1523,10 +1630,10 @@ const hasArc=m=>!!m&&(m.weekly!=null||!!m.xmas),arcTx=(lg,m)=>m.xmas?TX[lg].xmas
 const flakes=n=>Array.from({length:n},()=>{const z=2+Math.random()*5;return `<i style="left:${Math.random()*100}%;width:${z}px;height:${z}px;opacity:${(.45+Math.random()*.5).toFixed(2)};--sx:${(Math.random()*60-30)|0}px;--sy:${(Math.random()*60+160)|0}px;animation-duration:${(5+Math.random()*7).toFixed(1)}s;animation-delay:-${(Math.random()*10).toFixed(1)}s"></i>`}).join('');
 function snowFx(on){let s=document.getElementById('gSnow');if(!on){if(s)s.remove();return}if(s)return;s=document.createElement('div');s.id='gSnow';s.className='snow fix';s.setAttribute('aria-hidden','true');s.innerHTML=flakes(36).replace(/--sy:\d+px/g,()=>'--sy:'+Math.round(innerHeight+40)+'px');document.body.appendChild(s)}
 function pickXmas(){
- modal(`<h2>${t('xmasPick')}</h2><p>${t('xmasPickP')}${sec(TX.id.xmasPickP)}</p><div class="plist">${XLV.map(l=>{const dn=S.done[(l+1)+'-'+xSeed()],N=LEVELS[l].n;return `<button data-xl="${l}"><span><b>${t('levels')[l]}</b>${sec(TX.id.levels[l])}<small>${N}×${N} · ${t('suspectsN',N-1)}</small></span>${dn?`<span class="stars">${starStr(dn.st)}</span>`:''}</button>`}).join('')}</div><div class="acts"><button class="btn" data-x>${t('cancel')}</button></div>`,d=>{bindClose(d);
+ modal(`<h2>${t('xmasPick')}</h2><p>${t('xmasPickP')}${sec(TX.id.xmasPickP)}</p><div class="plist">${XLV.map(l=>{const dn=SD((l+1)+'-'+xSeed()),N=LEVELS[l].n;return `<button data-xl="${l}"><span><b>${t('levels')[l]}</b>${sec(TX.id.levels[l])}<small>${N}×${N} · ${t('suspectsN',N-1)}</small></span>${dn?`<span class="stars">${starStr(dn.st)}</span>`:''}</button>`}).join('')}</div><div class="acts"><button class="btn" data-x>${t('cancel')}</button></div>`,d=>{bindClose(d);
   d.querySelectorAll('[data-xl]').forEach(b=>b.onclick=()=>{closeM();startCase(+b.dataset.xl,xSeed(),{xmas:1})})})}
 function pickDay(D){const isT=D===today();
- modal(`<h2>${isT?t('dPick'):t('dPickOld',dlabel(D))}</h2><p>${t('dPickP')}${sec(TX.id.dPickP)}</p><div class="plist">${DLV.map(l=>{const dn=S.done[(l+1)+'-'+D],N=LEVELS[l].n;return `<button data-pl="${l}"><span><b>${t('levels')[l]}</b>${sec(TX.id.levels[l])}<small>${N}×${N} · ${t('suspectsN',N-1)}</small></span>${dn?`<span class="stars">${starStr(dn.st)}</span>`:''}</button>`}).join('')}</div><div class="acts">${isT?`<button class="btn" id="pPast">${t('dPast')}</button>`:''}<button class="btn" data-x>${t('cancel')}</button></div>`,d=>{bindClose(d);
+ modal(`<h2>${isT?t('dPick'):t('dPickOld',dlabel(D))}</h2><p>${t('dPickP')}${sec(TX.id.dPickP)}</p><div class="plist">${DLV.map(l=>{const dn=SD((l+1)+'-'+D),N=LEVELS[l].n;return `<button data-pl="${l}"><span><b>${t('levels')[l]}</b>${sec(TX.id.levels[l])}<small>${N}×${N} · ${t('suspectsN',N-1)}</small></span>${dn?`<span class="stars">${starStr(dn.st)}</span>`:''}</button>`}).join('')}</div><div class="acts">${isT?`<button class="btn" id="pPast">${t('dPast')}</button>`:''}<button class="btn" data-x>${t('cancel')}</button></div>`,d=>{bindClose(d);
   d.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{closeM();startCase(+b.dataset.pl,D,{daily:1,date:D})});
   const pp=d.querySelector('#pPast');if(pp)pp.onclick=openPast})}
 function openPast(){const rows=[];for(let k=1;k<=7;k++){const D=dadd(today(),-k),ds=dayStars(D),wd=ddate(D);
@@ -1544,19 +1651,20 @@ function renderHome(){
  const st=streakNow(),svT=saverFree(yesterday())?t('saverOk'):t('saverUsed');
  $('#dTxt').innerHTML=`${done?ds.map(([l,s])=>`${t('levels')[l]} <span class="stars">${starStr(s)}</span>`).join(' · ')+' · '+t('dSolvedL'):t('dSame')+' · '+t('dSame2')}${st?` · <span class="streak"><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 4 6 6 6 12a6 6 0 01-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z"/></svg>${t('streak',st)}</span>`:''}<br><span class="saver" title="${esc(t('saverInfo'))}">🛟 ${svT}</span>`;
  $('#bDaily').textContent=done?t('dAgain'):t('dGo');$('#bPast').textContent=t('dPast');
- $('#levels').innerHTML=LEVELS.slice(0,5).map((L,l)=>{const n=levelDone(l);return `<button class="lvl" data-l="${l}"><div class="top">${miniMap(l)}<div><h3>${t('levels')[l]}</h3>${sec(TX.id.levels[l])}<div class="meta">${L.n}×${L.n} · ${t('suspectsN',L.n-1)}</div><div class="meta">${t('solvedN',n)}</div>${L.liar?`<div class="meta" style="color:var(--bad);font-weight:700">${t('liarCard')}</div>`:''}</div></div><div class="bar"><i style="width:${Math.min(100,n*10)}%"></i></div><span class="meta">${t('tapNew')}</span></button>`}).join('');
- $('#cases').innerHTML=STORIES.map((c,i)=>{const dn=S.done[(c.l+1)+'-'+c.s];return `<button class="case ${dn?'done':''}" data-i="${i}"><span class="no">${i+1}</span><span><b>${esc(stT(i))}</b>${sec(esc(STX.id[i][0]))}<span>${t('levels')[c.l]}${dn?` · <span class="stars">${starStr(dn.st)}</span> · ${fmt(dn.t)}`:''}</span></span></button>`}).join('');
- {const[y,w]=isoWeek(),ws=weekSeed(),dn=S.done['6-'+ws],arc=w%4;$('#wkT').textContent=t('weekly')+': '+t('arcs')[arc][0];$('#wkP').innerHTML=esc(t('weekSub',w))+(dn?` · <span class="stars">${starStr(dn.st)}</span>`:'');$('#wkIc').innerHTML=`<span><b>${w}</b><small>${LG()==='id'?'minggu':'week'}</small></span>`;$('#bWeek').textContent=t('weekGo')}
- {const on=xmasOn();$('#xmasCard').hidden=!on;if(on){const xs=XLV.map(l=>S.done[(l+1)+'-'+xSeed()]?[l,S.done[(l+1)+'-'+xSeed()].st]:null).filter(Boolean);$('#xT').textContent=t('xmasT')+': '+t('xmas')[0];$('#xP').innerHTML=esc(t('xmasSub'))+(xs.length?' · '+xs.map(([l,s])=>`${t('levels')[l]} <span class="stars">${starStr(s)}</span>`).join(' · '):'')+sec(esc(TX.id.xmasT+': '+TX.id.xmas[0]));$('#bXmas').textContent=t('xmasGo');if(!$('#xSnow').firstChild)$('#xSnow').innerHTML=flakes(22)}}
+ $('#hardRow').innerHTML=hardRowHtml();
+ $('#levels').innerHTML=lvOrder().map(l=>{const L=LEVELS[l],n=levelDone(l);return `<button class="lvl" data-l="${l}"><div class="top">${miniMap(l)}<div><h3>${t('levels')[l]}</h3>${sec(TX.id.levels[l])}<div class="meta">${lvN(l)}×${lvN(l)} · ${t('suspectsN',lvN(l)-1)}${L.xl?' · '+t('xlOnly'):''}${S.hard&&HARD[l]?' · <b>'+t('hardS')+'</b>':''}</div><div class="meta">${t('solvedN',n)}</div>${L.liar?`<div class="meta" style="color:var(--bad);font-weight:700">${t('liarCard')}</div>`:''}</div></div><div class="bar"><i style="width:${Math.min(100,n*10)}%"></i></div><span class="meta">${L&&L.fixed?t('giantTap'):t('tapNew')}</span></button>`}).join('');
+ $('#cases').innerHTML=STORIES.map((c,i)=>{const dn=SD((c.l+1)+'-'+c.s);return `<button class="case ${dn?'done':''}" data-i="${i}"><span class="no">${i+1}</span><span><b>${esc(stT(i))}</b>${sec(esc(STX.id[i][0]))}<span>${t('levels')[c.l]}${dn?` · <span class="stars">${starStr(dn.st)}</span> · ${fmt(dn.t)}`:''}</span></span></button>`}).join('');
+ {const[y,w]=isoWeek(),ws=weekSeed(),dn=SD('6-'+ws),arc=w%4;$('#wkT').textContent=t('weekly')+': '+t('arcs')[arc][0];$('#wkP').innerHTML=esc(t('weekSub',w)).replace('8×8 · 7',S.hard?'9×9 · 8':'8×8 · 7')+(dn?` · <span class="stars">${starStr(dn.st)}</span>`:'');$('#wkIc').innerHTML=`<span><b>${w}</b><small>${LG()==='id'?'minggu':'week'}</small></span>`;$('#bWeek').textContent=t('weekGo')}
+ {const on=xmasOn();$('#xmasCard').hidden=!on;if(on){const xs=XLV.map(l=>SD((l+1)+'-'+xSeed())?[l,SD((l+1)+'-'+xSeed()).st]:null).filter(Boolean);$('#xT').textContent=t('xmasT')+': '+t('xmas')[0];$('#xP').innerHTML=esc(t('xmasSub'))+(xs.length?' · '+xs.map(([l,s])=>`${t('levels')[l]} <span class="stars">${starStr(s)}</span>`).join(' · '):'')+sec(esc(TX.id.xmasT+': '+TX.id.xmas[0]));$('#bXmas').textContent=t('xmasGo');if(!$('#xSnow').firstChild)$('#xSnow').innerHTML=flakes(22)}}
  const L=S.last;$('#bResume').hidden=!(L&&S.prog[(L.l+1)+'-'+L.s]);
  $('#bTut').textContent=S.tutDone?t('tutB'):t('first');$('#bTut').classList.toggle('pri',!S.tutDone&&$('#bResume').hidden);
 }
-$('#levels').addEventListener('click',e=>{const b=e.target.closest('.lvl');if(b)startCase(+b.dataset.l,10000+Math.floor(Math.random()*89999))});
+$('#levels').addEventListener('click',e=>{const b=e.target.closest('.lvl');if(b){if(+b.dataset.l===9)return pickGiant();startCase(+b.dataset.l,10000+Math.floor(Math.random()*89999))}});
 $('#cases').addEventListener('click',e=>{const b=e.target.closest('.case');if(!b)return;const c=STORIES[+b.dataset.i];startCase(c.l,c.s,{story:+b.dataset.i})});
 $('#bDaily').onclick=()=>pickDay(today());$('#bXmas').onclick=pickXmas;$('#bPast').onclick=openPast;
 $('#bWeek').onclick=()=>startCase(5,weekSeed(),{weekly:isoWeek()[1]%4});
 $('#bResume').onclick=()=>{const L=S.last;startCase(L.l,L.s,L.meta)};
-$('#bCode').onclick=()=>modal(`<h2>${t('codeIn')}</h2><p>${t('codeInP')}</p>${sec(TX.id.codeInP)}<input class="inp" id="cIn" placeholder="${t('codePh')}" inputmode="numeric" autocomplete="off" data-f><p id="cErr" style="color:var(--bad)" hidden>${t('codeErr')}</p><div class="acts"><button class="btn" data-x>${t('cancel')}</button><button class="btn pri" id="cGo">${t('open')}</button></div>`,d=>{bindClose(d);const go=()=>{const m=/^\s*([1-6])\s*-\s*(\d{1,9})\s*$/.exec(d.querySelector('#cIn').value);if(!m){d.querySelector('#cErr').hidden=false;return}closeM();startCase(+m[1]-1,+m[2])};d.querySelector('#cGo').onclick=go;d.querySelector('#cIn').onkeydown=e=>{if(e.key==='Enter')go()}});
+$('#bCode').onclick=()=>modal(`<h2>${t('codeIn')}</h2><p>${t('codeInP')}</p>${sec(TX.id.codeInP)}<input class="inp" id="cIn" placeholder="${t('codePh')}" inputmode="text" autocapitalize="characters" autocomplete="off" data-f><p id="cErr" style="color:var(--bad)" hidden>${t('codeErr')}</p><div class="acts"><button class="btn" data-x>${t('cancel')}</button><button class="btn pri" id="cGo">${t('open')}</button></div>`,d=>{bindClose(d);const go=()=>{const m=/^\s*(z?)\s*(10|[1-9])\s*-\s*(\d{1,9})\s*$/i.exec(d.querySelector('#cIn').value);if(!m){d.querySelector('#cErr').hidden=false;return}closeM();startCase(+m[2]-1,+m[3],{hard:m[1]?1:0})};d.querySelector('#cGo').onclick=go;d.querySelector('#cIn').onkeydown=e=>{if(e.key==='Enter')go()}});
 $('#bDossier').onclick=()=>openDossier();
 /* ---------- spel ---------- */
 let G=null,timerId=null,cells=[];
@@ -1573,7 +1681,7 @@ function hxExplain(P,place,force){
  const fix=D=>{for(let p=0;p<N;p++)if(place[p]>=0){D[p].fill(0);D[p][place[p]]=1}return D};
  const R=propagate(PT,X,fix(cp(D0)),true);
  if(!R.ok)return P.liar&&force===1?hxExplain(P,place,2):null;
- const relf=(t,a,b)=>{const ya=Y(a),xa=Xc(a),yb=Y(b),xb=Xc(b);switch(t){case'same':return P.room[a]===P.room[b];case'diff':return P.room[a]!==P.room[b];case'left':return xa<xb;case'right':return xa>xb;case'above':return ya<yb;case'below':return ya>yb;case'diag':return Math.abs(ya-yb)===1&&Math.abs(xa-xb)===1}return true};
+ const relf=(t,a,b)=>{const ya=Y(a),xa=Xc(a),yb=Y(b),xb=Xc(b);switch(t){case'same':return P.room[a]===P.room[b];case'diff':return P.room[a]!==P.room[b];case'left':return xa<xb;case'right':return xa>xb;case'above':return ya<yb;case'below':return ya>yb;case'diag':return Math.abs(ya-yb)===1&&Math.abs(xa-xb)===1;case'up1':return ya===yb-1;case'down1':return ya===yb+1;case'left1':return xa===xb-1;case'right1':return xa===xb+1}return true};
  const dr=(a,b)=>P.room[a]!==P.room[b];
  // alle betrekkingen tussen twee personen, met de verklaring erbij (de leugenaar telt niet mee)
  const rels=[...Array(N)].map(()=>[]);
@@ -1591,6 +1699,7 @@ function hxExplain(P,place,force){
   if(!T[p].some(v=>v)){for(let q=0;q<N;q++){if(q===p)continue;let o=-1,k=0;for(let d=0;d<C;d++)if(T[q][d]){o=d;k++}if(k!==1)continue;
     if(Y(o)===Y(c)||Xc(o)===Xc(c)||rels[p].some(x=>x.q===q&&!x.f(c,o)))return {k:'clash',q,o}}
    return {k:'stuck'}}
+  for(const g of (X.glob||[])){let def=0,pos=0;for(let q=1;q<N;q++){let any=false,all=true;for(let d=0;d<C;d++)if(T[q][d]){if(g.S[d])any=true;else all=false}if(any)pos++;if(any&&all)def++}if(def>g.k||pos<g.k)return {k:'glob'}}
   return {k:'murder'}};
  const tryAt=(B,p,c)=>{const T=cp(B);T[p].fill(0);T[p][c]=1;const r=propagate(PT,X,T,false);return r.ok?null:diag(T,p,c)};
  const unary=cl=>!BIN[cl.t]&&cl.t!=='alone'&&cl.t!=='empty';
@@ -1651,7 +1760,7 @@ function hxStep(g,p,lg){const T=TX[lg],w=g.w,P=G.P,who=hxWho(p,lg),cells=g.cells
   case'line':{const o=G.place[w[1]],c=g.cells[0],rw=g.cells.some(x=>(x/P.N|0)===(o/P.N|0)),cl=g.cells.some(x=>x%P.N===o%P.N);src=T.hxLine(hxWho(w[1],lg,1),rw?(o/P.N|0)+1:0,cl?COLS[o%P.N]:'');break}
   case'rel':src=hxQ(w[1],lg)+' '+T.hxAt(hxWho(w[2],lg,1),hxCell(G.place[w[2]]));break;
   case'relD':return hxQ(w[1],lg)+' '+T.hxNoRoom(hxWho(w[2],lg),who,T.hxOr(cells));
-  case'hyp':{const d=w[1];return d.k==='stuck'?T.hxHard(who,T.hxOr(cells)):T.hxHyp(who,T.hxOr(cells),d.k==='none'?T.hxNone(hxWho(d.q,lg)):d.k==='row'?T.hxNoRow(d.n+1):d.k==='col'?T.hxNoCol(COLS[d.n]):d.k==='clash'?T.hxClash(hxWho(d.q,lg),hxCell(d.o),who):T.hxMurder)}
+  case'hyp':{const d=w[1];return d.k==='stuck'?T.hxHard(who,T.hxOr(cells)):T.hxHyp(who,T.hxOr(cells),d.k==='none'?T.hxNone(hxWho(d.q,lg)):d.k==='row'?T.hxNoRow(d.n+1):d.k==='col'?T.hxNoCol(COLS[d.n]):d.k==='clash'?T.hxClash(hxWho(d.q,lg),hxCell(d.o),who):d.k==='glob'?T.hxGlob:T.hxMurder)}
   case'hard':return T.hxHard(who,T.hxOr(cells))}
  return src+' '+T.hxThus(who,L)}
 function hxShow(H){const P=G.P,p=H.p,L1=LG(),L2=L1==='id'?'nl':'id',two=BOTH();
@@ -1661,16 +1770,17 @@ function hxShow(H){const P=G.P,p=H.p,L1=LG(),L2=L1==='id'?'nl':'id',two=BOTH();
 const pcol=p=>p===0?'#3b3540':CAST[G.P.cast[p-1]].bg;
 const ini=p=>p===0?'†':nm(p).split(' ').pop()[0];
 const ptr=(p,mood)=>p===0?victimPortrait():portrait(CAST[G.P.cast[p-1]].k,CAST[G.P.cast[p-1]].bg,mood);
-const code=()=>(G.l+1)+'-'+G.s;
+const code=()=>(G.meta&&G.meta.hard?'Z':'')+(G.l+1)+'-'+G.s;
 
 async function startCase(l,s,meta){
  meta=meta||{};
  loading(true,pick(Math.random,t('loadSubs')));
- const P=await gen(l,s);loading(false);
+ const HD=meta.hard!=null?+meta.hard:(S.hard&&!meta.tut&&HARD[l]?1:0);meta.hard=HD;
+ const P=await gen(l,s,HD);loading(false);
  if(!P){modal(`<h2>${t('failT')}</h2><p>${t('failP')}</p><div class="acts"><button class="btn pri" data-x>${t('ok')}</button></div>`,bindClose);return}
  if(meta.story!=null)P.victim=STORIES[meta.story].v;
  if(meta.xmas)P.victim=XV;
- const id=(l+1)+'-'+s,pr=S.prog[id];
+ const id=(HD?'Z':'')+(l+1)+'-'+s,pr=S.prog[id];
  G={P,l,s,id,meta,place:pr?pr.place:Array(P.N).fill(-1),marks:pr?pr.marks:[],notes:pr?pr.notes:{},used:pr?pr.used:[],time:pr?pr.time:0,hints:pr?pr.hints:0,wrong:0,sel:0,mode:'place',undo:[],solved:false,hintP:-1,hintStage:0,hintCells:[],bad:[]};
  G.sel=G.place.findIndex(c=>c<0);
  S.last={l,s,meta};save();
@@ -1688,7 +1798,7 @@ async function startCase(l,s,meta){
  clearInterval(timerId);timerId=setInterval(()=>{if(!G||G.solved||$('#game').hidden||!$('#ov').hidden||document.hidden)return;G.time++;$('#gTime').textContent=fmt(G.time);if(G.time%5===0)persist()},1000);
  $('#gTime').textContent=fmt(G.time);
 }
-function setTitles(){if(!G)return;const m=G.meta;$('#gT').textContent=m.tut?t('tutT'):m.xmas?t('xmasT')+': '+t('xmas')[0]:m.weekly!=null?t('weekly')+': '+t('arcs')[m.weekly][0]:m.story!=null?stT(m.story):m.daily?t('tDaily')+(m.date&&m.date!==today()?' · '+dlabel(m.date):''):t('tCase',code());$('#gS').textContent=m.tut?'4×4':t('sub',t('levels')[G.l],G.P.N,code())}
+function setTitles(){if(!G)return;const m=G.meta;$('#gT').textContent=m.tut?t('tutT'):m.xmas?t('xmasT')+': '+t('xmas')[0]:m.weekly!=null?t('weekly')+': '+t('arcs')[m.weekly][0]:m.story!=null?stT(m.story):m.daily?t('tDaily')+(m.date&&m.date!==today()?' · '+dlabel(m.date):''):t('tCase',code());$('#gS').textContent=m.tut?'4×4':t('sub',t('levels')[G.l]+(G.meta.hard?' · '+t('hardS'):''),G.P.N,code())}
 function persist(){if(!G||G.solved||G.meta.tut)return;S.prog[G.id]={place:G.place,marks:G.marks,notes:G.notes,used:G.used,time:G.time,hints:G.hints};save()}
 function buildBoard(){
  const P=G.P,N=P.N,b=$('#board');
@@ -1755,8 +1865,9 @@ function helpers(){if(!G)return;const P=G.P,N=P.N;
 function renderPeople(){
  const P=G.P;
  const part=x=>{if(typeof x==='string')return esc(x);const h=x.room!=null?'room:'+x.room:x.weapon!=null?'w:'+x.weapon:x.obj?'obj:'+x.obj:x.row!=null?'row:'+x.row:x.col!=null?'col:'+x.col:'p:'+x.person;return `<span class="lk" data-h="${h}" tabindex="0">${esc(x.t)}</span>`};
- $('#people').innerHTML=[...Array(P.N).keys()].map(p=>{const cl=P.clues.filter(c=>c.p===p);const q2=h=>p?'<q>'+h+'</q>':h;
-  return `<div class="pc${p===0?' vic':''}" data-p="${p}" role="button" tabindex="0" aria-pressed="false"><div class="pt">${ptr(p)}</div><div><div class="nm">${esc(nm(p))}<span class="placed" hidden>${t('onMap')}</span></div><div class="tag">${p===0?t('victim'):t('suspect')}${BOTH()?' · '+esc(personName(P,p,'id'))+' · '+(p===0?TX.id.victim:TX.id.suspect):''}</div>${cl.map(c=>`<p class="cl">${q2(clueParts(P,c,LG()).map(part).join(''))}</p>${BOTH()?`<p class="cl cl2">${q2(clueParts(P,c,'id').map(part).join(''))}</p>`:''}`).join('')}</div><button class="chk" data-u="${p}" aria-pressed="false" aria-label="${esc(t('checkA',nm(p)))}"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></button></div>`}).join('');
+ const gb=(P.globals||[]).length?`<div class="gbox"><b>${t('globT')}</b>${sec(TX.id.globT)}${P.globals.map(g=>`<p class="cl">${globalParts(P,g,LG()).map(part).join('')}</p>${BOTH()?`<p class="cl cl2">${globalParts(P,g,'id').map(part).join('')}</p>`:''}`).join('')}</div>`:'';
+ $('#people').innerHTML=gb+[...Array(P.N).keys()].map(p=>{const cl=P.clues.filter(c=>c.p===p);const q2=h=>p?'<q>'+h+'</q>':h;
+  return `<div class="pc${p===0?' vic':''}" data-p="${p}" role="button" tabindex="0" aria-pressed="false"><div class="pt">${ptr(p)}</div><div><div class="nm">${esc(nm(p))}<span class="placed" hidden>${t('onMap')}</span></div><div class="tag">${p===0?t('victim'):t('suspect')}${BOTH()?' · '+esc(personName(P,p,'id'))+' · '+(p===0?TX.id.victim:TX.id.suspect):''}</div>${cl.map(c=>`<p class="cl">${q2(clueParts(P,c,LG()).map(part).join(''))}</p>${BOTH()?`<p class="cl cl2">${q2(clueParts(P,c,'id').map(part).join(''))}</p>`:''}`).join('')}${!cl.length&&p?`<p class="cl sil">${t('silent')}${sec(TX.id.silent)}</p>`:''}</div><button class="chk" data-u="${p}" aria-pressed="false" aria-label="${esc(t('checkA',nm(p)))}"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></button></div>`}).join('');
 }
 let hlT=null;
 function highlight(h){const P=G.P,N=P.N;clearTimeout(hlT);const [k,v]=h.split(':');
@@ -2044,9 +2155,9 @@ function recordSolve(){const m=G.meta;if(m.tut)return;const h=new Date().getHour
  S.hist.push({l:G.l,t:G.time,h:G.hints,d:today()});if(S.hist.length>500)S.hist.shift();save();
  const n=Object.keys(S.done).length;
  unlock('first');if(G.hints===0)unlock('nohint');if(G.hints===0&&G.wrong===0)unlock('perfect');
- if(G.l===0&&G.time<=60)unlock('fast');if(G.l===2&&G.time<=240)unlock('fast2');if(G.l===3)unlock('master');if(G.l===4)unlock('liar');if(G.l===5)unlock('week');if(m.xmas)unlock('xmas');
+ if(G.l===0&&G.time<=60)unlock('fast');if(G.l===2&&G.time<=240)unlock('fast2');if(G.l>=6)unlock('master');if(G.l===4)unlock('liar');if(G.l===5)unlock('week');if(m.xmas)unlock('xmas');
  if(S.daily.last===today()&&S.daily.streak>=3)unlock('streak3');if(S.daily.last===today()&&S.daily.streak>=7)unlock('streak7');
- if(n>=10)unlock('ten');if(n>=50)unlock('fifty');if(STORIES.every(c=>S.done[(c.l+1)+'-'+c.s]))unlock('story');
+ if(n>=10)unlock('ten');if(n>=50)unlock('fifty');if(STORIES.every(c=>SD((c.l+1)+'-'+c.s)))unlock('story');
  if(S.lang==='id')unlock('polyglot');if(h<5)unlock('night');
  if(m.story!=null)setTimeout(()=>toast(`<span class="tb">${badgeSvg('feather',1)}</span><span><small>${t('diaryNew')}</small><b>${esc(stT(m.story))}</b></span>`),400);
 }
@@ -2069,7 +2180,7 @@ function renderDossier(){
  <section><h2>${t('statsT')}</h2><table class="stt"><thead><tr><th></th><th class="num">#</th><th class="num">${t('avg')}</th><th class="num">${t('best')}</th></tr></thead><tbody>${rows}</tbody></table>
   <p class="mut">${t('played',S.hist.length,fmt(tot))} · ${t('hintAvg',hAvg)}</p>
   <div class="chips">${LEVELS.map((L,l)=>`<button class="chip" data-cl="${l}" aria-pressed="${l===chartL}">${t('levels')[l]}</button>`).join('')}</div><div id="chart"></div></section>
- <section><h2>${t('diaryT')}</h2><p class="mut">${t('diaryP')}</p><div class="pages">${STORIES.map((c,i)=>{const on=!!S.done[(c.l+1)+'-'+c.s];return `<article class="page${on?'':' lock'}"><b>${i+1}. ${esc(stT(i))}</b><p>${on?esc(DIARY[LG()][i]):t('diaryLock')}</p>${on&&BOTH()?`<p class="sec2">${esc(DIARY.id[i])}</p>`:''}</article>`}).join('')}</div></section>
+ <section><h2>${t('diaryT')}</h2><p class="mut">${t('diaryP')}</p><div class="pages">${STORIES.map((c,i)=>{const on=!!SD((c.l+1)+'-'+c.s);return `<article class="page${on?'':' lock'}"><b>${i+1}. ${esc(stT(i))}</b><p>${on?esc(DIARY[LG()][i]):t('diaryLock')}</p>${on&&BOTH()?`<p class="sec2">${esc(DIARY.id[i])}</p>`:''}</article>`}).join('')}</div></section>
  <p class="mut">${t('dosNote')}</p><div><button class="btn danger" id="dReset">${t('rsB')}</button></div>`;
  $('#dReset').onclick=openReset;
  drawChart();

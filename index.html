@@ -115,6 +115,12 @@ footer{color:var(--mut);font-size:14px;text-align:center;padding:30px 16px 40px}
    <div><h3 data-i="daily"></h3><p id="dTxt"></p></div>
    <div class="dBtns"><button class="btn pri" id="bDaily">Onderzoeken</button><button class="btn" id="bPast">Gemiste dagen</button></div>
   </section>
+  <section class="daily xmas" id="xmasCard" hidden aria-label="Kerstzaak">
+   <div class="snow" id="xSnow"></div>
+   <div class="ic"><svg viewBox="0 0 48 48" width="52" height="52" aria-hidden="true"><path d="M24 4l3 6h-6z" fill="#ffd27a"/><path d="M24 9L13 23h6L10 34h8L8 43h32l-10-9h8l-9-11h6z" fill="#3f9a5e"/><rect x="21" y="42" width="6" height="5" fill="#7a4a2a"/><circle cx="19" cy="22" r="1.8" fill="#e0453a"/><circle cx="28" cy="29" r="1.8" fill="#ffd27a"/><circle cx="18" cy="36" r="1.8" fill="#ffd27a"/><circle cx="31" cy="38" r="1.8" fill="#e0453a"/><circle cx="24" cy="16" r="1.5" fill="#fff4df"/></svg></div>
+   <div><h3 id="xT"></h3><p id="xP"></p></div>
+   <button class="btn pri" id="bXmas"></button>
+  </section>
   <section class="daily week" aria-label="Zaak van de week">
    <div class="ic" id="wkIc"></div>
    <div><h3 id="wkT"></h3><p id="wkP"></p></div>
@@ -216,7 +222,7 @@ footer{color:var(--mut);font-size:14px;text-align:center;padding:30px 16px 40px}
 .segrow{display:flex;flex-wrap:wrap;gap:10px}
 .modeseg button{display:inline-flex;align-items:center;gap:6px}
 .mrow{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;overflow:hidden;width:max-content;max-width:100%}.mrow button{min-height:44px;padding:8px 12px;border:0;background:none;font-weight:600;display:inline-flex;align-items:center;gap:6px}.mrow button[aria-pressed=true]{background:var(--acc);color:#fff}
-.daily.week{margin-top:14px}.daily.week .ic{background:#2a1424;color:#c9973f}
+.daily[hidden]{display:none}.daily.xmas{margin-top:14px;overflow:hidden;background:linear-gradient(135deg,var(--panel) 55%,rgba(31,77,54,.22))}.daily.xmas .ic{background:#1f4d36;color:#ffe9a8}.daily.xmas>*:not(.snow){position:relative}.snow{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit}.snow.fix{position:fixed;z-index:4}.snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(110,140,165,.35),0 0 4px rgba(255,255,255,.8);animation:snowf linear infinite}@keyframes snowf{to{transform:translate(var(--sx),var(--sy))}}.daily.week{margin-top:14px}.daily.week .ic{background:#2a1424;color:#c9973f}
 .liarbar{background:var(--bad);color:#fff;font-weight:700;border-radius:14px;padding:10px 14px}
 .cell.ax::after{content:"";position:absolute;inset:30%;z-index:5;background:linear-gradient(45deg,transparent 44%,rgba(60,20,40,.38) 44% 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,rgba(60,20,40,.38) 44% 56%,transparent 56%)}
 .tok.err{border-color:var(--bad);box-shadow:0 0 0 4px var(--bad)}.tok.err::after{content:"!";position:absolute;right:6%;top:4%;width:30%;height:30%;border-radius:50%;background:var(--bad);color:#fff;font:800 12px/1 Figtree,sans-serif;display:grid;place-items:center}
@@ -476,7 +482,7 @@ const CAST=[
 ];
 const VICTIMS=['Oom Ferdinand','Tante Wilhelmina','Notaris Verbeek','Baron Van Hoogh','Lady Marguerite','Meneer Goudsmit'];
 const COLS='ABCDEFGH';
-const VID={'Oom Ferdinand':'Paman Ferdinand','Tante Wilhelmina':'Bibi Wilhelmina','Notaris Verbeek':'Notaris Verbeek','Baron Van Hoogh':'Baron Van Hoogh','Lady Marguerite':'Lady Marguerite','Meneer Goudsmit':'Tuan Goudsmit','Kapitein Zeeman':'Kapten Zeeman','Mevrouw Van Tol':'Nyonya Van Tol','Erfgenaam Jasper':'Ahli Waris Jasper','Juwelier Abramsz':'Pedagang Permata Abramsz','Dominee Hartog':'Pendeta Hartog','Inspecteur Vos':'Inspektur Vos'};
+const VID={'Oom Ferdinand':'Paman Ferdinand','Tante Wilhelmina':'Bibi Wilhelmina','Notaris Verbeek':'Notaris Verbeek','Baron Van Hoogh':'Baron Van Hoogh','Lady Marguerite':'Lady Marguerite','Meneer Goudsmit':'Tuan Goudsmit','Kapitein Zeeman':'Kapten Zeeman','Mevrouw Van Tol':'Nyonya Van Tol','Erfgenaam Jasper':'Ahli Waris Jasper','Juwelier Abramsz':'Pedagang Permata Abramsz','Dominee Hartog':'Pendeta Hartog','Inspecteur Vos':'Inspektur Vos','Kolonel Ravensteyn':'Kolonel Ravensteyn'};
 const LEVELS=[
  {name:'Makkelijk',n:4,k:[3,4],obj:.38,look:0,w:{room:6,on:5,beside:4,row:2,col:2,notroom:2,edge:1,same:1}},
  {name:'Gemiddeld',n:5,k:[4,5],obj:.4,look:0,w:{room:3,on:3,beside:4,row:1,col:1,notroom:3,edge:1,notedge:1,same:2,diff:2,left:1,right:1,alone:1,empty:1,wroom:1}},
@@ -1232,9 +1238,11 @@ const ACH=[
  {k:'fifty',g:'stack',nl:['Vijftig dossiers','Los 50 zaken op'],id:['Lima puluh berkas','Pecahkan 50 kasus']},
  {k:'story',g:'feather',nl:['Het geheim van de Raaf','Los alle 12 verhaalzaken op'],id:['Rahasia Gagak','Pecahkan ke-12 kasus cerita']},
  {k:'polyglot',g:'talk',nl:['Tweetalig','Los een zaak op in het Indonesisch'],id:['Dwibahasa','Pecahkan kasus dalam bahasa Indonesia']},
+ {k:'xmas',g:'tree',nl:['Kerstspeurder','Los de kerstzaak op'],id:['Detektif Natal','Pecahkan kasus Natal']},
  {k:'night',g:'moon',nl:['Nachtuil','Los een zaak op tussen middernacht en 5 uur'],id:['Burung hantu malam','Pecahkan kasus antara tengah malam dan jam 5']}
 ];
 const GLYPH={
+ tree:'<path d="M12 2L6 10h3l-5 6h5l-4 5h14l-4-5h5l-5-6h3z" fill="#fff4df"/><rect x="10.5" y="20" width="3" height="3" fill="#c9973f"/>',
  mag:'<circle cx="10" cy="10" r="6" fill="none" stroke="#fff4df" stroke-width="2.6"/><path d="M14.5 14.5L20 20" stroke="#fff4df" stroke-width="3" stroke-linecap="round"/>',
  owl:'<path d="M5 8q7-6 14 0v8q-7 6-14 0z" fill="#fff4df"/><circle cx="9.5" cy="11" r="2.2" fill="#6e1f3f"/><circle cx="14.5" cy="11" r="2.2" fill="#6e1f3f"/><path d="M11 14l1 2 1-2z" fill="#c9973f"/>',
  eye:'<path d="M2 12q10-10 20 0q-10 10-20 0z" fill="#fff4df"/><circle cx="12" cy="12" r="3.4" fill="#6e1f3f"/>',
@@ -1423,6 +1431,33 @@ function dailySolved(){const m=G.meta,T=today();if((m.date||T)!==T)return;const 
  else S.daily.streak=1;
  S.daily.last=T;if(saved)setTimeout(()=>toast(esc(t('dSaved'))),900)}
 function dayStars(D){return DLV.map(l=>S.done[(l+1)+'-'+D]?[l,S.done[(l+1)+'-'+D].st]:null).filter(Boolean)}
+Object.assign(TX.nl,{
+ xmasT:'Kerstzaak',xmasSub:'Kies je niveau · een verhaal in drie hoofdstukken · tot en met 6 januari',xmasGo:'Openen',
+ xmasPick:'Kerstzaak: kies je niveau',xmasPickP:'Op elk niveau speel je hetzelfde kerstverhaal met een eigen puzzel. Iedereen krijgt dezelfde zaken.',xmasNext:'Volgend kerstniveau',
+ xmas:['Het kerstdiner',
+  'Hoofdstuk 1. Kerstavond op Ravensteyn. Buiten sneeuwt het de wegen dicht, binnen brandt de kerstboom. Net voordat de kalkoen wordt aangesneden, wordt {V} dood gevonden. Niemand kan het huis uit. Begin met de plattegrond.',
+  'Hoofdstuk 2. Onder de kerstboom ligt een pakje zonder naam. Er zit een verfrommeld briefje in: "Na het dessert is het te laat." Iemand wist dus wat er ging gebeuren.',
+  'Hoofdstuk 3. {M} had het pakje zelf onder de boom gelegd. Het bewijs: {W}, in de {R}. Terwijl de klokken van de dorpskerk middernacht slaan, wordt {M} door de sneeuw weggeleid.',
+  'Hoofdstuk 3. {M} had het pakje zelf onder de boom gelegd en was als enige met {V} alleen in de {R}. Terwijl de klokken van de dorpskerk middernacht slaan, wordt {M} door de sneeuw weggeleid.']
+});
+Object.assign(TX.id,{
+ xmasT:'Kasus Natal',xmasSub:'Pilih tingkat Anda · cerita dalam tiga bab · sampai 6 Januari',xmasGo:'Buka',
+ xmasPick:'Kasus Natal: pilih tingkat',xmasPickP:'Di setiap tingkat Anda memainkan cerita Natal yang sama dengan teka-teki tersendiri. Semua orang mendapat kasus yang sama.',xmasNext:'Tingkat Natal berikutnya',
+ xmas:['Jamuan Natal',
+  'Bab 1. Malam Natal di Ravensteyn. Di luar, salju menutup jalan; di dalam, pohon Natal bercahaya. Tepat sebelum kalkun dipotong, {V} ditemukan tewas. Tidak ada yang bisa meninggalkan rumah. Mulailah dengan denahnya.',
+  'Bab 2. Di bawah pohon Natal ada sebuah bingkisan tanpa nama. Di dalamnya ada secarik kertas kusut: "Setelah hidangan penutup, semuanya sudah terlambat." Jadi ada yang tahu apa yang akan terjadi.',
+  'Bab 3. {M} sendiri yang meletakkan bingkisan itu di bawah pohon. Buktinya: {W}, di {R}. Saat lonceng gereja desa berdentang tengah malam, {M} dibawa pergi menembus salju.',
+  'Bab 3. {M} sendiri yang meletakkan bingkisan itu di bawah pohon, dan hanya dia yang berduaan dengan {V} di {R}. Saat lonceng gereja desa berdentang tengah malam, {M} dibawa pergi menembus salju.']
+});
+const XLV=[0,1,2,3],XV='Kolonel Ravensteyn';
+const xmasOn=()=>{const d=new Date();return d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=6)};
+const xSeed=()=>{const d=new Date();return (d.getMonth()===0?d.getFullYear()-1:d.getFullYear())*100+25};
+const hasArc=m=>!!m&&(m.weekly!=null||!!m.xmas),arcTx=(lg,m)=>m.xmas?TX[lg].xmas:TX[lg].arcs[m.weekly];
+const flakes=n=>Array.from({length:n},()=>{const z=2+Math.random()*5;return `<i style="left:${Math.random()*100}%;width:${z}px;height:${z}px;opacity:${(.45+Math.random()*.5).toFixed(2)};--sx:${(Math.random()*60-30)|0}px;--sy:${(Math.random()*60+160)|0}px;animation-duration:${(5+Math.random()*7).toFixed(1)}s;animation-delay:-${(Math.random()*10).toFixed(1)}s"></i>`}).join('');
+function snowFx(on){let s=document.getElementById('gSnow');if(!on){if(s)s.remove();return}if(s)return;s=document.createElement('div');s.id='gSnow';s.className='snow fix';s.setAttribute('aria-hidden','true');s.innerHTML=flakes(36).replace(/--sy:\d+px/g,()=>'--sy:'+Math.round(innerHeight+40)+'px');document.body.appendChild(s)}
+function pickXmas(){
+ modal(`<h2>${t('xmasPick')}</h2><p>${t('xmasPickP')}${sec(TX.id.xmasPickP)}</p><div class="plist">${XLV.map(l=>{const dn=S.done[(l+1)+'-'+xSeed()],N=LEVELS[l].n;return `<button data-xl="${l}"><span><b>${t('levels')[l]}</b>${sec(TX.id.levels[l])}<small>${N}×${N} · ${t('suspectsN',N-1)}</small></span>${dn?`<span class="stars">${starStr(dn.st)}</span>`:''}</button>`}).join('')}</div><div class="acts"><button class="btn" data-x>${t('cancel')}</button></div>`,d=>{bindClose(d);
+  d.querySelectorAll('[data-xl]').forEach(b=>b.onclick=()=>{closeM();startCase(+b.dataset.xl,xSeed(),{xmas:1})})})}
 function pickDay(D){const isT=D===today();
  modal(`<h2>${isT?t('dPick'):t('dPickOld',dlabel(D))}</h2><p>${t('dPickP')}${sec(TX.id.dPickP)}</p><div class="plist">${DLV.map(l=>{const dn=S.done[(l+1)+'-'+D],N=LEVELS[l].n;return `<button data-pl="${l}"><span><b>${t('levels')[l]}</b>${sec(TX.id.levels[l])}<small>${N}×${N} · ${t('suspectsN',N-1)}</small></span>${dn?`<span class="stars">${starStr(dn.st)}</span>`:''}</button>`}).join('')}</div><div class="acts">${isT?`<button class="btn" id="pPast">${t('dPast')}</button>`:''}<button class="btn" data-x>${t('cancel')}</button></div>`,d=>{bindClose(d);
   d.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{closeM();startCase(+b.dataset.pl,D,{daily:1,date:D})});
@@ -1445,12 +1480,13 @@ function renderHome(){
  $('#levels').innerHTML=LEVELS.slice(0,5).map((L,l)=>{const n=levelDone(l);return `<button class="lvl" data-l="${l}"><div class="top">${miniMap(l)}<div><h3>${t('levels')[l]}</h3>${sec(TX.id.levels[l])}<div class="meta">${L.n}×${L.n} · ${t('suspectsN',L.n-1)}</div><div class="meta">${t('solvedN',n)}</div>${L.liar?`<div class="meta" style="color:var(--bad);font-weight:700">${t('liarCard')}</div>`:''}</div></div><div class="bar"><i style="width:${Math.min(100,n*10)}%"></i></div><span class="meta">${t('tapNew')}</span></button>`}).join('');
  $('#cases').innerHTML=STORIES.map((c,i)=>{const dn=S.done[(c.l+1)+'-'+c.s];return `<button class="case ${dn?'done':''}" data-i="${i}"><span class="no">${i+1}</span><span><b>${esc(stT(i))}</b>${sec(esc(STX.id[i][0]))}<span>${t('levels')[c.l]}${dn?` · <span class="stars">${starStr(dn.st)}</span> · ${fmt(dn.t)}`:''}</span></span></button>`}).join('');
  {const[y,w]=isoWeek(),ws=weekSeed(),dn=S.done['6-'+ws],arc=w%4;$('#wkT').textContent=t('weekly')+': '+t('arcs')[arc][0];$('#wkP').innerHTML=esc(t('weekSub',w))+(dn?` · <span class="stars">${starStr(dn.st)}</span>`:'');$('#wkIc').innerHTML=`<span><b>${w}</b><small>${LG()==='id'?'minggu':'week'}</small></span>`;$('#bWeek').textContent=t('weekGo')}
+ {const on=xmasOn();$('#xmasCard').hidden=!on;if(on){const xs=XLV.map(l=>S.done[(l+1)+'-'+xSeed()]?[l,S.done[(l+1)+'-'+xSeed()].st]:null).filter(Boolean);$('#xT').textContent=t('xmasT')+': '+t('xmas')[0];$('#xP').innerHTML=esc(t('xmasSub'))+(xs.length?' · '+xs.map(([l,s])=>`${t('levels')[l]} <span class="stars">${starStr(s)}</span>`).join(' · '):'')+sec(esc(TX.id.xmasT+': '+TX.id.xmas[0]));$('#bXmas').textContent=t('xmasGo');if(!$('#xSnow').firstChild)$('#xSnow').innerHTML=flakes(22)}}
  const L=S.last;$('#bResume').hidden=!(L&&S.prog[(L.l+1)+'-'+L.s]);
  $('#bTut').textContent=S.tutDone?t('tutB'):t('first');$('#bTut').classList.toggle('pri',!S.tutDone&&$('#bResume').hidden);
 }
 $('#levels').addEventListener('click',e=>{const b=e.target.closest('.lvl');if(b)startCase(+b.dataset.l,10000+Math.floor(Math.random()*89999))});
 $('#cases').addEventListener('click',e=>{const b=e.target.closest('.case');if(!b)return;const c=STORIES[+b.dataset.i];startCase(c.l,c.s,{story:+b.dataset.i})});
-$('#bDaily').onclick=()=>pickDay(today());$('#bPast').onclick=openPast;
+$('#bDaily').onclick=()=>pickDay(today());$('#bXmas').onclick=pickXmas;$('#bPast').onclick=openPast;
 $('#bWeek').onclick=()=>startCase(5,weekSeed(),{weekly:isoWeek()[1]%4});
 $('#bResume').onclick=()=>{const L=S.last;startCase(L.l,L.s,L.meta)};
 $('#bCode').onclick=()=>modal(`<h2>${t('codeIn')}</h2><p>${t('codeInP')}</p>${sec(TX.id.codeInP)}<input class="inp" id="cIn" placeholder="${t('codePh')}" inputmode="numeric" autocomplete="off" data-f><p id="cErr" style="color:var(--bad)" hidden>${t('codeErr')}</p><div class="acts"><button class="btn" data-x>${t('cancel')}</button><button class="btn pri" id="cGo">${t('open')}</button></div>`,d=>{bindClose(d);const go=()=>{const m=/^\s*([1-6])\s*-\s*(\d{1,9})\s*$/.exec(d.querySelector('#cIn').value);if(!m){d.querySelector('#cErr').hidden=false;return}closeM();startCase(+m[1]-1,+m[2])};d.querySelector('#cGo').onclick=go;d.querySelector('#cIn').onkeydown=e=>{if(e.key==='Enter')go()}});
@@ -1472,24 +1508,26 @@ async function startCase(l,s,meta){
  const P=await gen(l,s);loading(false);
  if(!P){modal(`<h2>${t('failT')}</h2><p>${t('failP')}</p><div class="acts"><button class="btn pri" data-x>${t('ok')}</button></div>`,bindClose);return}
  if(meta.story!=null)P.victim=STORIES[meta.story].v;
+ if(meta.xmas)P.victim=XV;
  const id=(l+1)+'-'+s,pr=S.prog[id];
  G={P,l,s,id,meta,place:pr?pr.place:Array(P.N).fill(-1),marks:pr?pr.marks:[],notes:pr?pr.notes:{},used:pr?pr.used:[],time:pr?pr.time:0,hints:pr?pr.hints:0,wrong:0,sel:0,mode:'place',undo:[],solved:false,hintP:-1,hintStage:0,hintCells:[],bad:[]};
  G.sel=G.place.findIndex(c=>c<0);
  S.last={l,s,meta};save();
  $('#home').hidden=true;$('#game').hidden=false;window.scrollTo(0,0);
  const st=meta.story!=null;
+ snowFx(!!meta.xmas);
  setTitles();
  $('#bSnd').innerHTML=sndIcon();
  setMode('place');buildBoard();renderPeople();render();
  $('#liarBar').hidden=!P.liar;$('#liarBar').textContent=t('liarNote');
- const chap=(lg,i)=>TX[lg].arcs[meta.weekly][i].replace('{V}',personName(P,0,lg));
- const intro=meta.weekly!=null?chap(LG(),1):st?stI(meta.story):t('introGen',nm(0),P.N-1),introI=meta.weekly!=null?chap('id',1):st?STX.id[meta.story][1]:ti('introGen',personName(P,0,'id'),P.N-1);
+ const chap=(lg,i)=>arcTx(lg,meta)[i].replace('{V}',personName(P,0,lg));
+ const intro=hasArc(meta)?chap(LG(),1):st?stI(meta.story):t('introGen',nm(0),P.N-1),introI=hasArc(meta)?chap('id',1):st?STX.id[meta.story][1]:ti('introGen',personName(P,0,'id'),P.N-1);
  if(pr)msg(t('welcome',fmt(G.time)));else msg(t('start'));
- if(!pr)modal(`<h2>${esc(st?stT(meta.story):t('newCase'))}</h2><div style="display:flex;gap:14px;align-items:center"><div style="width:72px;height:72px;border-radius:50%;overflow:hidden;flex:none">${victimPortrait()}</div><p>${esc(intro)}${sec(esc(introI))}</p></div><p style="color:var(--mut)">${t('suspects')}: ${P.cast.map(k=>esc(LG()==='id'?CAST[k].id:CAST[k].n)).join(', ')}.</p>${P.liar?`<p style="background:var(--bad);color:#fff;border-radius:12px;padding:10px 14px;font-weight:600">${t('liarNote')}${sec(TX.id.liarNote)}</p>`:''}<div class="acts"><button class="btn" id="iR">${t('rulesT')}</button><button class="btn pri" data-x data-f>${t('begin')}</button></div>`,d=>{bindClose(d);d.querySelector('#iR').onclick=()=>modal(rulesHtml(),bindClose)});
+ if(!pr)modal(`<h2>${esc(st?stT(meta.story):meta.xmas?t('xmasT')+': '+t('xmas')[0]:t('newCase'))}</h2><div style="display:flex;gap:14px;align-items:center"><div style="width:72px;height:72px;border-radius:50%;overflow:hidden;flex:none">${victimPortrait()}</div><p>${esc(intro)}${sec(esc(introI))}</p></div><p style="color:var(--mut)">${t('suspects')}: ${P.cast.map(k=>esc(LG()==='id'?CAST[k].id:CAST[k].n)).join(', ')}.</p>${P.liar?`<p style="background:var(--bad);color:#fff;border-radius:12px;padding:10px 14px;font-weight:600">${t('liarNote')}${sec(TX.id.liarNote)}</p>`:''}<div class="acts"><button class="btn" id="iR">${t('rulesT')}</button><button class="btn pri" data-x data-f>${t('begin')}</button></div>`,d=>{bindClose(d);d.querySelector('#iR').onclick=()=>modal(rulesHtml(),bindClose)});
  clearInterval(timerId);timerId=setInterval(()=>{if(!G||G.solved||$('#game').hidden||!$('#ov').hidden||document.hidden)return;G.time++;$('#gTime').textContent=fmt(G.time);if(G.time%5===0)persist()},1000);
  $('#gTime').textContent=fmt(G.time);
 }
-function setTitles(){if(!G)return;const m=G.meta;$('#gT').textContent=m.tut?t('tutT'):m.weekly!=null?t('weekly')+': '+t('arcs')[m.weekly][0]:m.story!=null?stT(m.story):m.daily?t('tDaily')+(m.date&&m.date!==today()?' · '+dlabel(m.date):''):t('tCase',code());$('#gS').textContent=m.tut?'4×4':t('sub',t('levels')[G.l],G.P.N,code())}
+function setTitles(){if(!G)return;const m=G.meta;$('#gT').textContent=m.tut?t('tutT'):m.xmas?t('xmasT')+': '+t('xmas')[0]:m.weekly!=null?t('weekly')+': '+t('arcs')[m.weekly][0]:m.story!=null?stT(m.story):m.daily?t('tDaily')+(m.date&&m.date!==today()?' · '+dlabel(m.date):''):t('tCase',code());$('#gS').textContent=m.tut?'4×4':t('sub',t('levels')[G.l],G.P.N,code())}
 function persist(){if(!G||G.solved||G.meta.tut)return;S.prog[G.id]={place:G.place,marks:G.marks,notes:G.notes,used:G.used,time:G.time,hints:G.hints};save()}
 function buildBoard(){
  const P=G.P,N=P.N,b=$('#board');
@@ -1545,8 +1583,8 @@ function render(){
   el.querySelectorAll('.cl').forEach(q=>q.classList.toggle('used',G.used.includes(p)));el.querySelector('.chk').setAttribute('aria-pressed',G.used.includes(p))});
  persist();tutAfterRender();chapterCheck();helpers();
 }
-function chapterCheck(){if(!G||G.meta.weekly==null||G.ch2||G.solved)return;const n=G.place.filter(c=>c>=0).length;if(n<Math.ceil(G.P.N/2))return;G.ch2=1;
- const a=TX[LG()].arcs[G.meta.weekly][2],b=TX.id.arcs[G.meta.weekly][2];setTimeout(()=>modal(`<h2>${t('chapter')} 2</h2><p>${esc(a)}${sec(esc(b))}</p><div class="acts"><button class="btn pri" data-x data-f>${t('tutNext')}</button></div>`,bindClose),400)}
+function chapterCheck(){if(!G||!hasArc(G.meta)||G.ch2||G.solved)return;const n=G.place.filter(c=>c>=0).length;if(n<Math.ceil(G.P.N/2))return;G.ch2=1;
+ const a=arcTx(LG(),G.meta)[2],b=arcTx('id',G.meta)[2];setTimeout(()=>modal(`<h2>${t('chapter')} 2</h2><p>${esc(a)}${sec(esc(b))}</p><div class="acts"><button class="btn pri" data-x data-f>${t('tutNext')}</button></div>`,bindClose),400)}
 function helpers(){if(!G)return;const P=G.P,N=P.N;
  const PT=P.liar?Object.assign({},P,{clues:[]}):P,X=ctxOf(PT),D=baseDomains(PT,X);
  const ok=(p,c,ign)=>{if(!D[p][c])return false;const y=c/N|0,x=c%N;for(let q=0;q<N;q++){if(q===p)continue;const o=G.place[q];if(o<0)continue;if((o/N|0)===y||o%N===x)return false}for(const pr of X.pairs[p]){const o=G.place[pr.q];if(o>=0&&!pr.f(c,o))return false}return true};
@@ -1644,17 +1682,17 @@ function solvedNews(){
  const head=t('heads',M,nm(0),R)[hi],headI=ti('heads',personName(P,P.murderer,'id'),personName(P,0,'id'),roomName(P,P.room[P.sol[0]],'id'))[hi];
  const Wn=P.weapons?WEAP[P.weapons[P.weapon].k]:null;
  let body=t('story',nm(0),R,M,fmt(G.time),G.hints)+(Wn?t('weaponLine',LG()==='id'?Wn.id:Wn.n):''),bodyI=ti('story',personName(P,0,'id'),roomName(P,P.room[P.sol[0]],'id'),personName(P,P.murderer,'id'),fmt(G.time),G.hints)+(Wn?ti('weaponLine',Wn.id):'');
- if(G.meta.weekly!=null){const ch=lg=>TX[lg].arcs[G.meta.weekly][3].replace('{V}',personName(P,0,lg)).replace('{M}',personName(P,P.murderer,lg)).replace('{R}',roomName(P,P.room[P.sol[0]],lg)).replace('{W}',lg==='id'?Wn.id:Wn.n);body=ch(LG())+' '+body;bodyI=ch('id')+' '+bodyI}
- const st0=G.meta.story;const nxt=st0!=null&&st0<STORIES.length-1?st0+1:null;
- modal(`<div class="paper"><div class="mast">${t('paper')}</div><div class="dt"><span>${d.getDate()} ${t('months')[d.getMonth()]} ${d.getFullYear()}</span><span>${t('extra')}</span></div><span class="stamp">${t('stamp')}</span><h3>${esc(head)}</h3>${BOTH()?`<p style="font-style:italic;margin:-4px 0 10px">${esc(headI)}</p>`:''}<div class="pics"><span class="pt">${ptr(P.murderer,'scared')}</span><p>${esc(body)}${BOTH()?`<span style="display:block;font-style:italic;margin-top:6px">${esc(bodyI)}</span>`:''}</p></div></div>${G.meta.story!=null?diaryCard(G.meta.story):''}<div class="bigstars" aria-label="${t('starsA',st)}">${starStr(st)}</div><div class="acts"><button class="btn" id="nHome">${t('toHome')}</button>${G.meta.daily?`<button class="btn" id="nShare">${t('share')}</button>`:''}${nxt!=null?`<button class="btn pri" id="nNext" data-f>${t('nextStory')}</button>`:`<button class="btn pri" id="nNew" data-f>${t('newOf',t('levels')[G.l])}</button>`}</div>`,dd=>{
+ if(hasArc(G.meta)){const ch=lg=>arcTx(lg,G.meta)[Wn?3:(G.meta.xmas?4:3)].replace('{V}',personName(P,0,lg)).split('{M}').join(personName(P,P.murderer,lg)).replace('{R}',roomName(P,P.room[P.sol[0]],lg)).replace('{V}',personName(P,0,lg)).replace('{W}',Wn?(lg==='id'?Wn.id:Wn.n):'');body=ch(LG())+' '+body;bodyI=ch('id')+' '+bodyI}
+ const st0=G.meta.story;const nxt=st0!=null&&st0<STORIES.length-1?st0+1:null;const xn=G.meta.xmas&&G.l<3?G.l+1:null;
+ modal(`<div class="paper"><div class="mast">${t('paper')}</div><div class="dt"><span>${d.getDate()} ${t('months')[d.getMonth()]} ${d.getFullYear()}</span><span>${t('extra')}</span></div><span class="stamp">${t('stamp')}</span><h3>${esc(head)}</h3>${BOTH()?`<p style="font-style:italic;margin:-4px 0 10px">${esc(headI)}</p>`:''}<div class="pics"><span class="pt">${ptr(P.murderer,'scared')}</span><p>${esc(body)}${BOTH()?`<span style="display:block;font-style:italic;margin-top:6px">${esc(bodyI)}</span>`:''}</p></div></div>${G.meta.story!=null?diaryCard(G.meta.story):''}<div class="bigstars" aria-label="${t('starsA',st)}">${starStr(st)}</div><div class="acts"><button class="btn" id="nHome">${t('toHome')}</button>${G.meta.daily?`<button class="btn" id="nShare">${t('share')}</button>`:''}${xn!=null?`<button class="btn pri" id="nXmas" data-f>${t('xmasNext')}</button>`:nxt!=null?`<button class="btn pri" id="nNext" data-f>${t('nextStory')}</button>`:`<button class="btn pri" id="nNew" data-f>${t('newOf',t('levels')[G.l])}</button>`}</div>`,dd=>{
   dd.querySelector('#nHome').onclick=()=>{closeM();goHome()};const sh=dd.querySelector('#nShare');if(sh)sh.onclick=()=>shareDaily(sh);
-  const n1=dd.querySelector('#nNext');if(n1)n1.onclick=()=>{closeM();const c=STORIES[nxt];startCase(c.l,c.s,{story:nxt})};
+  const nx=dd.querySelector('#nXmas');if(nx)nx.onclick=()=>{closeM();startCase(xn,xSeed(),{xmas:1})};const n1=dd.querySelector('#nNext');if(n1)n1.onclick=()=>{closeM();const c=STORIES[nxt];startCase(c.l,c.s,{story:nxt})};
   const n2=dd.querySelector('#nNew');if(n2)n2.onclick=()=>{closeM();startCase(G.l,10000+Math.floor(Math.random()*89999))};
  },true);
  confetti();$('#board').classList.add('won');
 }
 function confetti(){const o=$('#ov');const cols=['#c9973f','#6e1f3f','#fff4df','#11706d','#e8d6b9'];for(let i=0;i<46;i++){const s=document.createElement('i');s.className='conf';s.style.cssText=`left:${Math.random()*100}%;background:${cols[i%5]};animation-delay:${Math.random()*.6}s;animation-duration:${2.2+Math.random()*1.6}s;--r:${Math.random()*720-360}deg;--x:${Math.random()*160-80}px`;o.appendChild(s);setTimeout(()=>s.remove(),4500)}}
-function goHome(){persist();hush();$('#coach').hidden=true;$('#guideV').hidden=true;$('#dosV').hidden=true;$('#vocV').hidden=true;$('#game').hidden=true;$('#home').hidden=false;renderHome();window.scrollTo(0,0)}
+function goHome(){persist();hush();snowFx(0);$('#coach').hidden=true;$('#guideV').hidden=true;$('#dosV').hidden=true;$('#vocV').hidden=true;$('#game').hidden=true;$('#home').hidden=false;renderHome();window.scrollTo(0,0)}
 $('#bBack').onclick=goHome;
 $('#bSnd').onclick=()=>{S.snd=S.snd?0:1;save();$('#bSnd').innerHTML=sndIcon();snd('place')};
 $('#bMenu').onclick=()=>{
@@ -1841,7 +1879,7 @@ function recordSolve(){const m=G.meta;if(m.tut)return;const h=new Date().getHour
  S.hist.push({l:G.l,t:G.time,h:G.hints,d:today()});if(S.hist.length>500)S.hist.shift();save();
  const n=Object.keys(S.done).length;
  unlock('first');if(G.hints===0)unlock('nohint');if(G.hints===0&&G.wrong===0)unlock('perfect');
- if(G.l===0&&G.time<=60)unlock('fast');if(G.l===2&&G.time<=240)unlock('fast2');if(G.l===3)unlock('master');if(G.l===4)unlock('liar');if(G.l===5)unlock('week');
+ if(G.l===0&&G.time<=60)unlock('fast');if(G.l===2&&G.time<=240)unlock('fast2');if(G.l===3)unlock('master');if(G.l===4)unlock('liar');if(G.l===5)unlock('week');if(m.xmas)unlock('xmas');
  if(S.daily.last===today()&&S.daily.streak>=3)unlock('streak3');if(S.daily.last===today()&&S.daily.streak>=7)unlock('streak7');
  if(n>=10)unlock('ten');if(n>=50)unlock('fifty');if(STORIES.every(c=>S.done[(c.l+1)+'-'+c.s]))unlock('story');
  if(S.lang==='id')unlock('polyglot');if(h<5)unlock('night');

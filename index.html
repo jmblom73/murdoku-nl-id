@@ -1582,7 +1582,7 @@ const t=(k,...a)=>{const v=TX[LG()][k];return typeof v==='function'?v(...a):v};
 const ti=(k,...a)=>{const v=TX.id[k];return typeof v==='function'?v(...a):v};
 const cap=x=>x[0].toUpperCase()+x.slice(1);
 const sec=h=>BOTH()?`<span class="sec2">${h}</span>`:'';
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let WIPED=0;const save=()=>{if(WIPED)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.floor(t);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')};
 const starsOf=h=>h===0?3:h<=2?2:1;
@@ -1901,7 +1901,7 @@ async function startCase(l,s,meta){
  $('#gTime').textContent=fmt(G.time);
 }
 function setTitles(){if(!G)return;const m=G.meta;$('#gT').textContent=m.tut?t('tutT'):m.duel?t('duelB'):m.xmas?t('xmasT')+': '+t('xmas')[0]:m.weekly!=null?t('weekly')+': '+t('arcs')[m.weekly][0]:m.story!=null?stT(m.story):m.daily?t('tDaily')+(m.date&&m.date!==today()?' · '+dlabel(m.date):''):t('tCase',code());$('#gS').textContent=m.tut?'4×4':t('sub',t('levels')[G.l]+(G.meta.hard?' · '+t('hardS'):''),G.P.N,code())}
-function persist(){if(!G||G.solved||G.meta.tut)return;twoSync();S.prog[G.pk||G.id]={place:G.T?G.T.pl:G.place,marks:G.T?G.T.mk:G.marks,notes:G.T?G.T.nt:G.notes,tm:G.T?G.T.cur:undefined,used:G.used,time:G.time,hints:G.hints,wrong:G.wrong};save()}
+function persist(){if(!G||G.solved||G.meta.tut||G.dropped||WIPED)return;twoSync();S.prog[G.pk||G.id]={place:G.T?G.T.pl:G.place,marks:G.T?G.T.mk:G.marks,notes:G.T?G.T.nt:G.notes,tm:G.T?G.T.cur:undefined,used:G.used,time:G.time,hints:G.hints,wrong:G.wrong};save()}
 function buildBoard(){
  const P=G.P,N=P.N,b=$('#board');
  b.style.gridTemplateColumns=b.style.gridTemplateRows=`repeat(${N},minmax(0,1fr))`;
@@ -2370,14 +2370,14 @@ function openReset(){
   go.onclick=()=>{if(!go.dataset.sure){go.dataset.sure=1;go.textContent=t('sure');return}
    const sel=boxes.filter(b=>b.checked).map(b=>b.dataset.rk),lv=+d.querySelector('#rLv').value;doReset(sel,lv);closeM();refreshAfterReset()};
   const all=d.querySelector('#rAll');all.onclick=()=>{if(!all.dataset.sure){all.dataset.sure=1;all.textContent=t('rsSure');return}
-   try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
+   WIPED=1;if(G)G.dropped=1;try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
  })}
 function doReset(sel,lv){const pre=lv>=0?(lv+1)+'-':null;
  if(sel.includes('done')){if(pre)Object.keys(S.done).forEach(k=>{if(k.startsWith(pre))delete S.done[k]});else S.done={}}
  if(sel.includes('hist'))S.hist=lv>=0?S.hist.filter(x=>x.l!==lv):[];
  if(sel.includes('ach'))S.ach={};
  if(sel.includes('daily'))S.daily={streak:0,last:0};
- if(sel.includes('prog')){S.prog={};S.last=null}
+ if(sel.includes('prog')){S.prog={};S.last=null;if(G)G.dropped=1}
  if(sel.includes('tut'))S.tutDone=0;
  if(sel.includes('set')){Object.assign(S,{snd:1,aid:1,lang:'nl',voice:1,mode:'auto',autoX:0,errNow:0,fs:1,cb:0})}
  save();toast(`<span class="tb">${badgeSvg('target',1)}</span><span><small>${t('rsDoneT')}</small><b>${sel.map(k=>t(RST.find(r=>r[0]===k)[1])[0]).join(', ')}</b></span>`)}

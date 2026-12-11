@@ -1,5 +1,5 @@
 // offline: alles wordt na het eerste bezoek bewaard
-const P='murdoku-nlid-',V=P+'v18';
+const P='murdoku-nlid-',V=P+'v19';
 const CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png'];
 const LATER=[]; // filmpjes zitten nu in index.html
 const fresh=l=>l.map(u=>new Request(u,{cache:'reload'}));

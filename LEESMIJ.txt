@@ -1,7 +1,7 @@
-MURDOKU NL·ID ALS ECHTE APP OP JE TELEFOON
-====================================
+RAVENSTEYN DOSSIER ALS ECHTE APP OP JE TELEFOON
+===============================================
 
-In deze map staat Murdoku als installeerbare app: met een eigen
+In deze map staat Ravensteyn Dossier als installeerbare app: met een eigen
 icoontje op je startscherm, zonder adresbalk, en na de eerste keer
 openen werkt hij helemaal zonder internet (ook de filmpjes).
 
@@ -35,7 +35,7 @@ STAP 5 – Installeren op je telefoon (Android)
   (JOUW-NAAM = je GitHub-gebruikersnaam)
   Tik op het menu (drie puntjes) en kies "App installeren"
   of "Toevoegen aan startscherm".
-  Klaar: Murdoku staat nu tussen je apps.
+  Klaar: Ravensteyn Dossier staat nu tussen je apps.
 
   Op een iPhone: open de link in Safari, tik op het deel-icoon
   en kies "Zet op beginscherm".

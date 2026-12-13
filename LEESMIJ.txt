@@ -50,3 +50,23 @@ GOED OM TE WETEN
   - De voorleesstem gebruikt de stemmen van je telefoon. Ontbreekt
     Indonesisch, installeer dat dan via Instellingen > Systeem >
     Talen > Tekst-naar-spraak.
+
+OVER DIT SPEL
+  (c) 2026 jmblom73. Alle rechten voorbehouden. Je mag het spel spelen en
+  delen via de link, maar de code, teksten, beelden en muziek mag je niet
+  zonder toestemming hergebruiken.
+
+  Ravensteyn Dossier is een eigen spel, gemaakt voor familie en vrienden. Het gebruikt
+  Murdoku, een puzzelvorm van Manuel Garand. Het spel is niet verbonden aan
+  Manuel Garand of zijn uitgevers en wordt niet door hen gesteund of goedgekeurd.
+  Personen, plaatsen en zaken zijn verzonnen.
+  In de app staat dit ook onder "Over dit spel" (onderaan het beginscherm en in Instellingen).
+
+  Credits
+  - Idee, spel, zaken en verhalen: jmblom73, met hulp van Claude (Anthropic).
+  - Beelden: titelbeeld gemaakt met Gemini (Google); speelbord, figuren en iconen in code getekend.
+  - Muziek: Mist over de Drempel, door jmblom73.
+  - Lettertypes: Limelight (c) 2011 Sorkin Type Co, Libre Caslon Text (c) 2018 The Libre Caslon Text Project Authors
+    en Figtree (c) 2022 The Figtree Project Authors,
+    onder de SIL Open Font License 1.1 (zie de map licenties).
+  - QR-code: QR Code generator library, (c) Project Nayuki, MIT-licentie.

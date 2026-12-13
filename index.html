@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- © 2026 jmblom73. Alle rechten voorbehouden. Ravensteyn Dossier gebruikt Murdoku, een puzzelvorm van Manuel Garand. Zie "Over dit spel" in de app. -->
 <html lang="nl">
 <head>
 <meta charset="utf-8">
@@ -108,6 +109,8 @@ html.tv .tvhelp{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;
 .case b{display:block;font-size:16px}.case span{font-size:14px;color:var(--mut)}
 .stars{color:var(--brass);letter-spacing:1px}
 .row3{display:flex;flex-wrap:wrap;gap:10px}
+.cprt{display:block;margin-top:10px;font-size:13px}.lnk{background:none;border:0;padding:4px 2px;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.lnk:hover,.lnk:focus-visible{color:var(--brass,inherit)}
+#dlg .abDlg{text-align:left}#dlg .abDlg h3{margin:14px 0 6px;font-size:17px}#dlg .abDlg p{margin:0 0 10px;line-height:1.45}#dlg .abCopy{font-weight:700}#dlg .abList{margin:0 0 8px;padding-left:1.2em;display:flex;flex-direction:column;gap:7px;line-height:1.4}.abDlg a{color:inherit}.abSec{border-top:1px solid var(--line,rgba(127,127,127,.3));margin-top:14px;padding-top:12px;opacity:.85;font-style:italic}
 footer{color:var(--mut);font-size:14px;text-align:center;padding:30px 16px 40px}
 </style>
 <main id="home">
@@ -149,7 +152,7 @@ footer{color:var(--mut);font-size:14px;text-align:center;padding:30px 16px 40px}
   <h2 data-i="casesH"></h2><p class="sub" data-i="casesS"></p>
   <div class="cases" id="cases"></div>
  </section>
- <footer data-i="footer"></footer>
+ <footer><span data-i="footer"></span><span class="cprt">© 2026 jmblom73 · <button type="button" class="lnk" id="bAbout" data-i="aboutB"></button></span></footer>
 </main>
 
 <!-- ============ SPEL ============ -->
@@ -1213,7 +1216,7 @@ nl:{
  resume:'Verder met je zaak',rulesB:'Hoe speel je?',dossierB:'Mijn dossier',codeB:'Zaakcode invoeren',duelB:'Duel',daily:'Zaak van de dag',
  levelsH:'Kies je niveau',levelsS:'Elke nieuwe zaak wordt ter plekke voor je bedacht, met precies één oplossing.',
  casesH:'De dossiers van Ravensteyn',casesS:'Twaalf verhaalzaken, van een rustig theekransje tot de laatste zaak.',
- footer:'Ravensteyn Dossier is gebaseerd op Murdoku, een puzzelvorm van Manuel Garand. Huize Ravensteyn, zijn bewoners en de tekeningen zijn helemaal zelf gemaakt.',
+ footer:'Ravensteyn Dossier is gebaseerd op Murdoku, een puzzelvorm van Manuel Garand. Huize Ravensteyn, zijn bewoners en de zaken zijn helemaal zelf bedacht.',aboutB:'Over dit spel',
  mPlace:'Plaatsen',mX:'Kruisje',mNote:'Notitie',undo:'Terug',hint:'Hint',check:'Controleer',statements:'Verklaringen',
  miniRules:'Kies een persoon en tik op een vak. In elke rij en kolom staat precies één persoon. De moordenaar was als enige alleen met het slachtoffer in een kamer. Tik op een onderstreept woord om het op de kaart te zien.',
  loading:'De plaats delict wordt onderzocht…',
@@ -1289,7 +1292,7 @@ id:{
  resume:'Lanjutkan kasus Anda',rulesB:'Cara bermain',dossierB:'Berkas saya',codeB:'Masukkan kode kasus',duelB:'Duel',daily:'Kasus hari ini',
  levelsH:'Pilih tingkat kesulitan',levelsS:'Setiap kasus baru dibuat khusus untuk Anda, dengan tepat satu jawaban.',
  casesH:'Berkas-berkas Ravensteyn',casesS:'Dua belas kasus bercerita, dari acara minum teh yang tenang sampai kasus terakhir.',
- footer:'Ravensteyn Dossier didasarkan pada Murdoku, bentuk teka-teki karya Manuel Garand. Rumah Ravensteyn, para penghuninya dan semua gambarnya dibuat sendiri.',
+ footer:'Ravensteyn Dossier didasarkan pada Murdoku, bentuk teka-teki karya Manuel Garand. Rumah Ravensteyn, para penghuninya dan kasus-kasusnya dikarang sendiri.',aboutB:'Tentang permainan ini',
  mPlace:'Tempatkan',mX:'Coret',mNote:'Catatan',undo:'Urungkan',hint:'Petunjuk',check:'Periksa',statements:'Keterangan',
  miniRules:'Pilih seseorang lalu ketuk sebuah kotak. Di setiap baris dan kolom ada tepat satu orang. Pembunuhnya adalah satu-satunya orang yang berduaan dengan korban di sebuah ruangan. Ketuk kata yang bergaris bawah untuk melihatnya di denah.',
  loading:'Tempat kejadian perkara sedang diselidiki…',
@@ -2400,8 +2403,12 @@ $('#bSet').onclick=()=>modal(`<h2>${LG()==='id'?'Pengaturan':'Instellingen'}</h2
  <div class="toggle"><span><b>${t('errT')}</b><br><span style="color:var(--mut);font-size:14px">${t('errP')}</span></span><button class="btn" id="sER">${S.errNow?t('on'):t('off')}</button></div>
  <div class="toggle"><span><b>${S.voice?t('voiceOn'):t('voiceOff')}</b></span><button class="btn" id="sVO">${S.voice?t('on'):t('off')}</button></div>
  <div class="toggle"><span><b>${t('sound')}</b></span><button class="btn" id="sSN">${S.snd?t('on'):t('off')}</button></div>
- <p id="appVer" class="mut" style="text-align:center;font-size:13px;margin:8px 0 0" aria-live="polite"></p><div class="acts" style="justify-content:space-between"><span style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="sXF">${LG()==='id'?'Pindahkan kemajuan':'Voortgang meenemen'}</button><button class="btn danger" id="sRS">${t('rsB')}</button></span><button class="btn pri" data-x>${t('close')}</button></div>`,d=>{bindClose(d);d.querySelector('#sRS').onclick=openReset;d.querySelector('#sXF').onclick=()=>window.__openXfer&&window.__openXfer();window.__appVer&&window.__appVer(d.querySelector('#appVer'),LG());
+ <p id="appVer" class="mut" style="text-align:center;font-size:13px;margin:8px 0 0" aria-live="polite"></p><div class="acts" style="justify-content:space-between"><span style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="sXF">${LG()==='id'?'Pindahkan kemajuan':'Voortgang meenemen'}</button><button class="btn" id="sAB">${t('aboutB')}</button><button class="btn danger" id="sRS">${t('rsB')}</button></span><button class="btn pri" data-x>${t('close')}</button></div>`,d=>{bindClose(d);d.querySelector('#sRS').onclick=openReset;d.querySelector('#sAB').onclick=openAbout;d.querySelector('#sXF').onclick=()=>window.__openXfer&&window.__openXfer();window.__appVer&&window.__appVer(d.querySelector('#appVer'),LG());
   const tg=(id,k)=>{d.querySelector(id).onclick=e=>{S[k]=S[k]?0:1;save();e.currentTarget.textContent=S[k]?t('on'):t('off')}};tg('#sAX','autoX');tg('#sER','errNow');tg('#sVO','voice');tg('#sSN','snd')});
+/* ---------- over dit spel: auteursrecht, vrijwaring, credits ---------- */
+const AB={nl:{h:'Over Ravensteyn Dossier',b:'<p class="abCopy">© 2026 jmblom73. Alle rechten voorbehouden. Je mag het spel spelen en delen via de link, maar de code, teksten, beelden en muziek mag je niet zonder toestemming hergebruiken.</p><p>Ravensteyn Dossier is een eigen spel, gemaakt voor familie en vrienden. Het gebruikt Murdoku, een puzzelvorm van Manuel Garand. Het spel is niet verbonden aan Manuel Garand of zijn uitgevers en wordt niet door hen gesteund of goedgekeurd.</p><p>De sfeer is een eerbetoon aan de klassieke Engelse detectiveverhalen. Huize Ravensteyn, de bewoners en de zaken zijn verzonnen; elke gelijkenis met bestaande personen berust op toeval.</p><h3>Credits</h3><ul class="abList"><li><b>Idee, spel, zaken en verhalen</b>: jmblom73, met hulp van Claude (Anthropic).</li><li><b>Beelden</b>: het titelbeeld is gemaakt met Gemini (Google); het speelbord, de figuren en de iconen zijn in code getekend.</li><li><b>Muziek</b>: <i>Mist over de Drempel</i>, door jmblom73.</li><li><b>Lettertypes</b>: <i>Limelight</i> (© 2011 Sorkin Type Co), <i>Libre Caslon Text</i> (© 2018 The Libre Caslon Text Project Authors) en <i>Figtree</i> (© 2022 The Figtree Project Authors), onder de <a href="https://openfontlicense.org" target="_blank" rel="noopener">SIL Open Font License 1.1</a>.</li><li><b>QR-code</b>: <a href="https://www.nayuki.io/page/qr-code-generator-library" target="_blank" rel="noopener">QR Code generator library</a>, © Project Nayuki, onder de MIT-licentie.</li></ul>',c:'Sluiten'},id:{h:'Tentang Ravensteyn Dossier',b:'<p class="abCopy">© 2026 jmblom73. Hak cipta dilindungi. Anda boleh memainkan dan membagikan permainan ini lewat tautannya, tetapi kode, teks, gambar, dan musiknya tidak boleh dipakai ulang tanpa izin.</p><p>Ravensteyn Dossier adalah permainan buatan sendiri untuk keluarga dan teman. Permainan ini memakai Murdoku, bentuk teka-teki karya Manuel Garand. Permainan ini tidak berhubungan dengan Manuel Garand atau penerbitnya, dan tidak didukung atau disetujui oleh mereka.</p><p>Suasananya adalah penghormatan untuk cerita detektif klasik Inggris. Rumah Ravensteyn, para penghuninya, dan kasus-kasusnya adalah rekaan; kemiripan dengan orang yang benar-benar ada hanyalah kebetulan.</p><h3>Kredit</h3><ul class="abList"><li><b>Ide, permainan, kasus, dan cerita</b>: jmblom73, dengan bantuan Claude (Anthropic).</li><li><b>Gambar</b>: gambar judul dibuat dengan Gemini (Google); papan permainan, tokoh, dan ikonnya digambar dengan kode.</li><li><b>Musik</b>: <i>Mist over de Drempel</i>, oleh jmblom73.</li><li><b>Huruf</b>: <i>Limelight</i> (© 2011 Sorkin Type Co), <i>Libre Caslon Text</i> (© 2018 The Libre Caslon Text Project Authors) dan <i>Figtree</i> (© 2022 The Figtree Project Authors), di bawah <a href="https://openfontlicense.org" target="_blank" rel="noopener">SIL Open Font License 1.1</a>.</li><li><b>Kode QR</b>: <a href="https://www.nayuki.io/page/qr-code-generator-library" target="_blank" rel="noopener">QR Code generator library</a>, © Project Nayuki, di bawah lisensi MIT.</li></ul>',c:'Tutup'}};
+function openAbout(){const a=AB[LG()],o=AB[LG()==='nl'?'id':'nl'];modal(`<div class="abDlg"><h2>${a.h}${sec(o.h)}</h2>${a.b}${BOTH()?`<div class="abSec" lang="${LG()==='nl'?'id':'nl'}">${o.b}</div>`:''}</div><div class="acts"><button class="btn pri" data-x>${a.c}</button></div>`,bindClose)}
+$('#bAbout').onclick=openAbout;
 /* ---------- menumuziek ---------- */
 {const MU=new Audio();MU.src='menu-muziek.mp3';MU.loop=true;MU.preload='auto';let ok=true,want=false,fadeT=0,unl=false;
  if(S.mus===undefined)S.mus=1;if(S.musV===undefined)S.musV=60;

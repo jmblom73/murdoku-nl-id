@@ -290,6 +290,7 @@ html.nlonly .langseg:not(.modeseg),html.nlonly #bLang,html.nlonly #bVoc,html.nlo
    <h2 data-i="statements"></h2>
    <div class="liarbar" id="liarBar" hidden></div>
    <div class="rules-mini"><span data-i="miniRules"></span><span data-i2="miniRules" class="sec2"></span></div>
+   <details class="legend" id="legend"></details>
    <div id="people" class="side"></div>
   </div>
  </div>
@@ -1993,7 +1994,20 @@ function overlay(P){
 }
 function sizeBoard(){if(!G)return;const cs=$('#board').clientWidth/G.P.N;const b=$('#board');{const on=b.classList.contains('co')?cs>=27:cs>=31;b.classList.toggle('co',on);const fr=b.closest('.frame');if(fr)fr.classList.toggle('nolab',on);b.style.setProperty('--cf',Math.max(8,Math.min(12,cs*.135))+'px')}b.style.setProperty('--lf',Math.max(9,Math.min(13,cs*.16))+'px');b.style.setProperty('--nd',Math.max(10,Math.min(18,cs*.24))+'px')}
 const ro=new ResizeObserver(sizeBoard);ro.observe($('#board'));
-function render(){
+/* ---------- legenda van voorwerpen (15 dec) ---------- */
+const LEGT={nl:{t:'Legenda: wat staat er op de plattegrond?',w:'Hier kun je staan of zitten',o:'Meubels en andere dingen (hier staat niemand)',wp:'Mogelijke moordwapens'},id:{t:'Legenda: apa saja di denah?',w:'Bisa diinjak atau diduduki',o:'Perabot dan benda lain (tidak ada orang di sini)',wp:'Kemungkinan senjata pembunuhan'}};
+let legKey='';
+function legend(){const el=document.getElementById('legend');if(!el||!G)return;const P=G.P,lg=LG(),o2=lg==='id'?'nl':'id',two=BOTH(),k=G.id+'|'+lg+'|'+two;if(k===legKey&&el.innerHTML)return;legKey=k;
+ const L=LEGT[lg],L2=LEGT[o2],nmO=(o,g)=>g==='id'?OBJ[o].id:OBJ[o].l,nmW=(w,g)=>g==='id'?WEAP[w].id:WEAP[w].l;
+ const ks=[...new Set(P.obj.filter(Boolean))].sort((a,b)=>nmO(a,lg).localeCompare(nmO(b,lg)));
+ const ico=o=>OBJ[o].big&&typeof ART2!=='undefined'&&ART2[o]?`<svg class="lgw" viewBox="0 0 200 100" aria-hidden="true">${ART2[o]}</svg>`:objSvg(o);
+ const item=(svg,a,b)=>`<li><span class="lgi">${svg}</span><span><b>${esc(cap(a))}</b>${two?`<small class="sec2">${esc(cap(b))}</small>`:''}</span></li>`;
+ const grp=(h,h2,arr)=>arr.length?`<h4>${esc(h)}${two?` <small class="sec2">· ${esc(h2)}</small>`:''}</h4><ul>${arr.join('')}</ul>`:'';
+ const walk=ks.filter(o=>OBJ[o].walk).map(o=>item(objSvg(o),nmO(o,lg),nmO(o,o2))),other=ks.filter(o=>!OBJ[o].walk).map(o=>item(ico(o),nmO(o,lg),nmO(o,o2)));
+ const wp=(P.weapons||[]).map(w=>w.k).filter(i=>WEAP[i]).map(i=>item(weaponSvg(i),nmW(i,lg),nmW(i,o2)));
+ el.innerHTML=`<summary>${esc(L.t)}${two?`<small class="sec2">${esc(L2.t)}</small>`:''}</summary>`+grp(L.w,L2.w,walk)+grp(L.o,L2.o,other)+grp(L.wp,L2.wp,wp);
+ el.open=!!S.legOpen;el.ontoggle=()=>{if(S.legOpen!==(el.open?1:0)){S.legOpen=el.open?1:0;save()}}}
+function render(){legend();
  twoSync();const P=G.P,N=P.N,rows=new Set(),colsU=new Set();
  G.place.forEach(c=>{if(c>=0){rows.add(c/N|0);colsU.add(c%N)}});
  cells.forEach((el,c)=>{const who=G.place.indexOf(c),y=c/N|0,x=c%N;
@@ -3440,5 +3454,6 @@ const hl=document.getElementById('hLang');if(hl)hl.onclick=()=>document.getEleme
 <style id="ontwerpD">.hero{background:#081014!important}.hero svg.moon{display:none!important}.hero svg.scene.sc3{position:absolute!important;inset:0!important;top:0!important;bottom:0!important;width:100%!important;height:100%!important;-webkit-mask-image:none!important;mask-image:none!important}.hero svg.kp{display:none}.sc3 .kenb{transform-box:view-box;transform-origin:60% 60%;animation:sKen 40s ease-in-out infinite alternate}@keyframes sKen{from{transform:scale(1)}to{transform:scale(1.05)}}.sc3 .mglow{transform-box:fill-box;transform-origin:center;animation:sPulse 6s ease-in-out infinite}.sc3 .fk{animation:sFlick 4s infinite}.sc3 .fk2{animation:sFlick 5.3s -1.7s infinite}.sc3 .fk3{animation:sFlick 3.1s -.6s infinite}.sc3 .lout{opacity:0;animation:sLout 13s infinite}@keyframes sLout{0%,70%,100%{opacity:0}72%,86%{opacity:.92}88%{opacity:0}90%{opacity:.92}92%{opacity:0}}.sc3 .eyes{animation:sEyes2 3s ease-in-out infinite}@keyframes sEyes2{0%,100%{opacity:.35}50%{opacity:1}}.sc3 .shim{transform-box:fill-box;transform-origin:center;animation:sShim 3.4s ease-in-out infinite}.sc3 .ff{animation:sFF 4s ease-in-out infinite;opacity:0}.sc3 .fogd{animation:sFog 22s ease-in-out infinite alternate}.sc3 .sm{transform-box:fill-box;transform-origin:center;animation:sSmoke 7s linear infinite;opacity:0}.sc3 .bats{animation:sBats 30s linear infinite;animation-delay:-8s}.sc3 .fp{transform-box:fill-box;transform-origin:center;animation:sFlap .32s ease-in-out infinite}@media (max-width:700px){ .hero svg.kw{display:none}.hero svg.kp{display:block} .hero svg.scene.sc3.kp{top:auto!important;height:133.4vw!important} .hero .in{padding-bottom:104vw!important}}@media (prefers-reduced-motion:reduce){.sc3 *{animation:none!important}.sc3 .ff{opacity:.6}.sc3 .lout{opacity:0}}</style>
 <style id="musik">#dlg .langrow,#dlg>.mrow{display:flex;flex-wrap:wrap;width:auto;max-width:100%}#dlg .langrow button,#dlg>.mrow button{flex:1 1 auto}</style>
 <style id="wapenhoek">/* wapen rechtsboven in het vakje: kamernamen staan onderaan een rij */.wpn{z-index:9;transform:translate(-104%,10%)}.cell.hw .tok.err::after,.cell.hw .tok.bad::after{right:auto;left:6%}</style>
+<style id="legenda">.legend{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px}.legend summary{cursor:pointer;font-weight:800;list-style-position:outside}.legend summary small{display:block;font-weight:600}.legend h4{margin:10px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}.legend h4 small{text-transform:none;letter-spacing:0;font-weight:600}.legend ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 10px}.legend li{display:flex;align-items:center;gap:8px;font-size:14px;line-height:1.15}.legend li small{display:block;font-size:12px}.legend .lgi{flex:none;width:44px;height:40px;display:grid;place-items:center;border-radius:8px;background:rgba(150,130,100,.22)}.legend .lgi svg{width:36px;height:36px;filter:drop-shadow(0 0 .6px #2a1a10) drop-shadow(0 0 .6px #2a1a10) drop-shadow(0 2px 1px rgba(50,25,10,.3))}.legend .lgi svg.lgw{width:42px;height:21px}:root[data-fs=big] .legend li{font-size:16px}</style>
 </body>
 </html>
